@@ -4,7 +4,8 @@ ERCOT publishes in Central Prevailing Time with "hour ending" labels
 (01:00 ... 24:00). On the autumn DST change it repeats hour 02:00 and
 marks the second copy with a repeated-hour flag ("Y"). Everything in this
 project is stored as a UTC timestamp for the *start* of the hour, which
-is unambiguous and makes joins between sources safe.
+is unambiguous and makes joins between sources safe. Parquet files store
+it as a naive timestamp that is always UTC (column name `ts_utc`).
 """
 from __future__ import annotations
 

@@ -6,3 +6,4 @@ data/raw/
 data/parquet/
 .pytest_cache/
 .DS_Store
+results/*.parquet

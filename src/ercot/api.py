@@ -31,6 +31,9 @@ class ErcotAPI:
         self._token: str | None = None
         self._token_time = 0.0
         self.session = requests.Session()
+        self._last_call = 0.0
+
+    MIN_INTERVAL = 2.1  # seconds between calls: stays under ERCOT's ~30 requests/minute limit
 
     def _id_token(self) -> str:
         if self._token and time.time() - self._token_time < 50 * 60:
@@ -53,12 +56,18 @@ class ErcotAPI:
         return self._token
 
     def get(self, path: str, **params) -> dict:
-        for attempt in range(5):
+        for attempt in range(8):
+            wait = self.MIN_INTERVAL - (time.time() - self._last_call)
+            if wait > 0:
+                time.sleep(wait)
+            self._last_call = time.time()
             r = self.session.get(f"{BASE}/{path.lstrip('/')}", params=params, timeout=120,
                                  headers={"Ocp-Apim-Subscription-Key": os.environ["ERCOT_API_KEY"],
                                           "Authorization": f"Bearer {self._id_token()}"})
-            if r.status_code == 429:  # rate limited: back off and retry
-                time.sleep(2 ** attempt * 2)
+            if r.status_code == 429 or r.status_code >= 500:  # rate limited or busy: back off
+                retry_after = r.headers.get("Retry-After")
+                time.sleep(float(retry_after) if retry_after and retry_after.isdigit()
+                           else min(120, 5 * 2 ** attempt))
                 continue
             r.raise_for_status()
             return r.json()
