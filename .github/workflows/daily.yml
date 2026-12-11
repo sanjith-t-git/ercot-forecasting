@@ -1,0 +1,47 @@
+name: daily-forecast
+
+on:
+  schedule:
+    # 13:50 UTC = 07:50 Central (winter) / 08:50 (summer), ahead of ERCOT's 10:00 day-ahead deadline
+    - cron: "50 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Fetch, forecast, score, monitor, render
+        env:
+          ERCOT_API_KEY: ${{ secrets.ERCOT_API_KEY }}
+          ERCOT_USERNAME: ${{ secrets.ERCOT_USERNAME }}
+          ERCOT_PASSWORD: ${{ secrets.ERCOT_PASSWORD }}
+        run: python scripts/daily.py
+
+      - name: Commit the new forecast, scores and scorecard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live docs data/parquet
+          git diff --cached --quiet || git commit -m "Daily forecast run $(date -u +%Y-%m-%d)"
+          git push

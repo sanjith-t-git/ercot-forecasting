@@ -35,7 +35,7 @@ def _synthetic_raw(days=60, seed=0):
 def test_features_for_day_d_ignore_anything_after_cutoff():
     raw = _synthetic_raw()
     D = pd.Timestamp("2024-02-15")
-    cutoff_local = (D - pd.Timedelta(days=1)).replace(hour=8)  # hour-beginning 08:00 is not yet known at 09:00
+    cutoff_local = (D - pd.Timedelta(days=1)).replace(hour=6)  # from 06:00 on D-1, load is not yet known
     cutoff_utc = cutoff_local.tz_localize("US/Central").tz_convert("UTC").tz_localize(None)
 
     base = build_table(raw.copy())

@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 data/raw/
-data/parquet/
+data/parquet/table.parquet
 .pytest_cache/
 .DS_Store
 results/*.parquet

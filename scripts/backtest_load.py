@@ -72,6 +72,17 @@ def main():
                                               .rename(columns=lambda c: c[4:]))
         rows[name] = r
     rows["ERCOT-adjusted model, by year (Jul 2024 on)"] = adj_rows
+    # reference bands for live monitoring: daily MAPE and its 14-day rolling mean
+    daily = adj.groupby("date").apply(lambda g: (g.load_mw - g.q50).abs().div(g.load_mw).mean() * 100)
+    roll = daily.rolling(14).mean().dropna()
+    cov = adj.groupby("date").apply(lambda g: ((g.load_mw >= g.q10) & (g.load_mw <= g.q90)).mean() * 100)
+    ref = json.loads((OUT / "reference.json").read_text()) if (OUT / "reference.json").exists() else {}
+    ref["load"] = {"daily_mape_median": float(daily.median()),
+                   "rolling14_mape_p90": float(roll.quantile(0.9)),
+                   "rolling14_mape_p99": float(roll.quantile(0.99)),
+                   "cover80_rolling28_p05": float(cov.rolling(28).mean().dropna().quantile(0.05)),
+                   "cover80_rolling28_p95": float(cov.rolling(28).mean().dropna().quantile(0.95))}
+    (OUT / "reference.json").write_text(json.dumps(ref, indent=2))
     (OUT / "load_scores.json").write_text(json.dumps(rows, indent=2))
     for name, r in rows.items():
         print(f"\n{name}")

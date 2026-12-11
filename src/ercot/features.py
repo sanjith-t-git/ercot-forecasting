@@ -1,11 +1,12 @@
 """Build the hourly modeling table.
 
 One row per delivery hour. Every feature must be known at the forecast time:
-09:00 Central on the day before delivery (D-1), just before ERCOT's 10:00
-day-ahead market deadline. What that allows:
+the morning of the day before delivery (D-1), before ERCOT's 10:00
+day-ahead market deadline. The live job runs at 13:50 UTC (07:50 Central in
+winter, 08:50 in summer). What that allows:
 - weather forecasts for day D (archive; see weather.py for caveats)
 - load and real-time prices through D-2 (complete days), and the hourly
-  actuals of D-1 up to 08:00
+  load of D-1 from midnight to 06:00
 - day-ahead prices for D-1 (published around 13:30 on D-2)
 - ERCOT's own load / wind / solar forecasts posted before 10:00 on D-1
 - Henry Hub gas price from D-2 or earlier
@@ -101,6 +102,9 @@ def load_raw() -> pd.DataFrame:
             act = e.dropna(subset=["genSystemWide"]).sort_values("posted_day").drop_duplicates("ts_utc", keep="last")
             df = df.join(act.set_index("ts_utc")[["genSystemWide"]].rename(columns=cols).astype(float))
 
+    for c in ["ercot_load_fc", "ercot_wind_fc", "ercot_solar_fc", "wind_gen", "solar_gen"]:
+        if c not in df:
+            df[c] = np.nan  # report not downloaded (yet): keep the column, empty
     gas_file = PQ / "gas.parquet"
     if gas_file.exists():
         df.attrs["gas"] = pd.read_parquet(gas_file)
@@ -159,10 +163,11 @@ def build_table(raw: pd.DataFrame | None = None, temps: str = "dayahead") -> pd.
     daily["rtm_d2"] = daily["rtm_d"].shift(2)
     daily["rtm7"] = daily["rtm_d"].shift(2).rolling(7, min_periods=5).mean()
     daily["dam_d1"] = daily["dam_d"].shift(1)  # D-1 day-ahead prices are public by D-2 13:30
-    # D-1 actual load from local hours 0-7 (known by 09:00 on D-1)
-    early = df[df["hour"] < 8].groupby("date")["load_mw"].mean()
+    # D-1 actual load from local hours 0-5: published well before the daily run
+    # (07:50 Central in winter, 08:50 in summer)
+    early = df[df["hour"] < 6].groupby("date")["load_mw"].mean()
     daily["load_d1_early"] = early.shift(1)
-    early_lvl = df[df["hour"] < 8].groupby("date")["load_mw"].mean().shift(8)  # same window one week back
+    early_lvl = early.shift(8)  # same window one week back
     daily["load_d1_early_vs_wk"] = daily["load_d1_early"] / early_lvl.reindex(daily.index)
     df = df.join(daily.drop(columns=["load_d", "temp_d", "rtm_d", "dam_d"]), on="date")
     df["load_lag48_rel"] = df["load_lag48"] / df["level28"]
