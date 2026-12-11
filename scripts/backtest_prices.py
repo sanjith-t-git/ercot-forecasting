@@ -20,20 +20,11 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from ercot.features import HUBS, build_table  # noqa: E402
+from ercot.features import HUBS, PRICE_FEATURES, build_table  # noqa: E402
 from ercot.models import point_score, rolling_backtest, score  # noqa: E402
-from ercot.weather import CITIES  # noqa: E402
 
 OUT = ROOT / "results"
 SCALE = 20.0
-COMMON = [
-    "hour", "dow", "holiday", "doy_sin", "doy_cos",
-    "temp_w", "dew_w", "cdd", "hdd", "temp_w_dmax", "temp_w_dmin", "temp_spread",
-    *[f"wind_{c}" for c in CITIES], *[f"sw_{c}" for c in CITIES], *[f"cloud_{c}" for c in CITIES],
-    "level28", "load_lag48_rel", "load_d1_early_rel", "temp28",
-    "dam_d1", "rtm_d2", "rtm7", "gas",
-    "ercot_load_fc", "ercot_wind_fc", "ercot_solar_fc", "ercot_net_load_fc", "ercot_renew_share_fc",
-]
 SPIKE = 500.0  # $/MWh
 
 
@@ -47,7 +38,7 @@ def spike_stats(y: pd.Series, p: pd.DataFrame) -> dict:
 
 
 def run(table: pd.DataFrame, hub: str) -> pd.DataFrame:
-    feats = COMMON + [f"dam_lag24_{hub}"]
+    feats = PRICE_FEATURES + [f"dam_lag24_{hub}"]
     target = np.arcsinh(table[f"dam_{hub}"] / SCALE)
 
     def inverse(pred, rows):

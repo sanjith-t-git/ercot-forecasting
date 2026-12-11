@@ -9,32 +9,17 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from ercot.features import CITY_WEIGHTS, LOAD_FEATURES, build_table  # noqa: E402
+from ercot.features import LOAD_FEATURES, build_table, load_raw  # noqa: E402
 from ercot.models import point_score, rolling_backtest, score  # noqa: E402
-from ercot.weather import CITIES  # noqa: E402
 
 OUT = ROOT / "results"
 
 
-def with_true_dayahead_temps(t: pd.DataFrame) -> pd.DataFrame:
-    """Swap archived temperatures for the forecast issued the day before, then redo derived columns."""
-    a = t.copy()
-    for c in CITIES:
-        a[f"temp_{c}"] = a[f"temp1_{c}"]
-    CITIES_W = list(CITY_WEIGHTS)
-    a["temp_w"] = sum(a[f"temp_{c}"] * w for c, w in CITY_WEIGHTS.items())
-    a["cdd"] = (a["temp_w"] - 65).clip(lower=0)
-    a["hdd"] = (65 - a["temp_w"]).clip(lower=0)
-    g = a.groupby("date")["temp_w"]
-    a["temp_w_dmax"], a["temp_w_dmin"] = g.transform("max"), g.transform("min")
-    tc = [f"temp_{c}" for c in CITIES_W]
-    a["temp_spread"] = a[tc].max(axis=1) - a[tc].min(axis=1)
-    return a
-
-
 def main():
     OUT.mkdir(exist_ok=True)
-    table = build_table()
+    raw = load_raw()
+    table = build_table(raw, temps="dayahead")
+    archive = build_table(raw, temps="archive")
     table.to_parquet(ROOT / "data" / "parquet" / "table.parquet", compression="zstd")
     target = np.log(table["load_mw"] / table["level28"])
 
@@ -42,9 +27,30 @@ def main():
         return np.exp(pred).mul(rows["level28"], axis=0)
 
     bt = rolling_backtest(table, LOAD_FEATURES, target, inverse, "2021-01",
-                          alt=with_true_dayahead_temps(table))
+                          alt=archive)
     bt = bt.join(table[["date", "hour", "load_mw", "load_lag168", "ercot_load_fc"]])
     bt.to_parquet(OUT / "backtest_load.parquet", compression="zstd")
+
+    # Second design: start from ERCOT's own forecast and learn only its correction
+    # (target = log(actual / ERCOT forecast)). Only possible from Dec 2023, so the
+    # first test is mid-2024 once there are ~6 months to learn from.
+    has = table["ercot_load_fc"].notna()
+    tadj = table[has]
+    adj = rolling_backtest(tadj, LOAD_FEATURES, np.log(tadj["load_mw"] / tadj["ercot_load_fc"]),
+                           lambda p, r: np.exp(p).mul(r["ercot_load_fc"], axis=0), "2024-07",
+                           train_start="2023-12-01", min_train_days=120)
+    adj = adj.join(table[["date", "hour", "load_mw", "load_lag168", "ercot_load_fc"]])
+    adj.to_parquet(OUT / "backtest_load_ercot_adjusted.parquet", compression="zstd")
+    both = bt.join(adj[["q50"]].rename(columns={"q50": "adj_q50"}), how="inner")
+    adj_rows = {}
+    for year, s_ in adj.groupby(adj.date.dt.year):
+        w = both[both.date.dt.year == year]
+        adj_rows[str(year)] = {"ercot_adjusted": score(s_.load_mw, s_),
+                               "weather_model_same_hours": point_score(w.load_mw, w.q50),
+                               "ercot": point_score(s_.load_mw, s_.ercot_load_fc)}
+    adj_rows["all"] = {"ercot_adjusted": score(adj.load_mw, adj),
+                       "weather_model_same_hours": point_score(both.load_mw, both.q50),
+                       "ercot": point_score(adj.load_mw, adj.ercot_load_fc)}
 
     periods = {
         "all (2021-01 to now)": bt.index == bt.index,
@@ -61,15 +67,19 @@ def main():
             r["ercot"] = point_score(s.load_mw, s.ercot_load_fc)
             same = s.ercot_load_fc.notna()
             r["model_same_hours"] = point_score(s.load_mw[same], s.q50[same])
-        alt_ok = s.alt_q50.notna()
-        if alt_ok.any():
-            r["model_archive_temps_same_hours"] = point_score(s.load_mw[alt_ok], s.q50[alt_ok])
-            r["model_true_dayahead_temps"] = score(s.load_mw[alt_ok], s.loc[alt_ok, [c for c in s if c.startswith("alt_q")]]
-                                                   .rename(columns=lambda c: c[4:]))
+        # same models, fed the optimistic stitched-archive temperatures instead
+        r["model_with_archive_temps"] = score(s.load_mw, s[[c for c in s if c.startswith("alt_q")]]
+                                              .rename(columns=lambda c: c[4:]))
         rows[name] = r
+    rows["ERCOT-adjusted model, by year (Jul 2024 on)"] = adj_rows
     (OUT / "load_scores.json").write_text(json.dumps(rows, indent=2))
     for name, r in rows.items():
         print(f"\n{name}")
+        if "by year" in name:
+            for yr, d in r.items():
+                print(f"  {yr}: " + "  ".join(f"{k} MAPE {v['mape_pct']:.2f}%" for k, v in d.items())
+                      + f"  cover80 {d['ercot_adjusted']['cover80_pct']:.1f}%  cover90 {d['ercot_adjusted']['cover90_pct']:.1f}%")
+            continue
         for k, v in r.items():
             print(f"  {k:32s} " + "  ".join(f"{a}={b:,.2f}" if isinstance(b, float) else f"{a}={b:,}" for a, b in v.items()))
 

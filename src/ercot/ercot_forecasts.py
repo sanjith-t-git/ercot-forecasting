@@ -26,11 +26,13 @@ REPORTS = {
 FIRST_DAY = pd.Timestamp("2023-12-11")
 
 
-def _fetch_posting(api: ErcotAPI, kind: str, day: pd.Timestamp) -> pd.DataFrame:
+def _fetch_posting(api: ErcotAPI, kind: str, day: pd.Timestamp,
+                   window: tuple[str, str] = ("09:00:00", "09:59:59")) -> pd.DataFrame:
+    """Latest posting on `day` inside the (Central time) window."""
     path, extra = REPORTS[kind]
     params = dict(extra, size=5000,
-                  postedDatetimeFrom=f"{day:%Y-%m-%d}T09:00:00",
-                  postedDatetimeTo=f"{day:%Y-%m-%d}T09:59:59")
+                  postedDatetimeFrom=f"{day:%Y-%m-%d}T{window[0]}",
+                  postedDatetimeTo=f"{day:%Y-%m-%d}T{window[1]}")
     if kind == "load":
         nxt = day + pd.Timedelta(days=1)
         params.update(deliveryDateFrom=f"{nxt:%Y-%m-%d}", deliveryDateTo=f"{nxt:%Y-%m-%d}")

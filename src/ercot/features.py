@@ -41,25 +41,43 @@ def _hourly_index(start: str, end: pd.Timestamp) -> pd.DataFrame:
     return pd.DataFrame(index=idx)
 
 
+def _read(pattern: str, cols: str, where: str = "", keys: tuple = ("ts_utc",)) -> pd.DataFrame:
+    """Read archive files plus `live_*` files written by the daily pipeline.
+
+    Where both cover an hour, the archive (ERCOT's final settled data) wins;
+    among live files (one per run day, `live_YYYY-MM-DD.parquet`) the newest wins.
+    """
+    d = PQ / pattern
+    files = sorted(d.parent.glob(d.name))
+    if not files:
+        return pd.DataFrame(columns=[c.strip() for c in cols.split(",")])
+    lst = ",".join(f"'{f}'" for f in files)
+    df = _q(f"select {cols}, filename from read_parquet([{lst}], filename=true, union_by_name=true) {where}")
+    df["live"] = df["filename"].str.contains("/live_")
+    df = df.sort_values(["live", "filename"], ascending=[True, False], kind="stable")
+    return df.drop_duplicates(list(keys), keep="first").drop(columns=["live", "filename"])
+
+
 def load_raw() -> pd.DataFrame:
-    load = _q(f"select ts_utc, load_mw from '{PQ}/load/*.parquet' where zone='ERCOT'")
-    dam = _q(f"select ts_utc, point, dam_price from '{PQ}/prices/dam_*.parquet'")
-    rtm = _q(f"select ts_utc, point, rtm_price from '{PQ}/prices/rtm_*.parquet'")
+    load = _read("load/*.parquet", "ts_utc, load_mw", "where zone='ERCOT'")
+    dam = _read("prices/*dam_*.parquet", "ts_utc, point, dam_price", keys=("ts_utc", "point"))
+    rtm = _read("prices/*rtm_*.parquet", "ts_utc, point, rtm_price", keys=("ts_utc", "point"))
     dam = dam[dam.point.isin(HUBS)].pivot(index="ts_utc", columns="point", values="dam_price")
     rtm = rtm[rtm.point.isin(HUBS)].pivot(index="ts_utc", columns="point", values="rtm_price")
     dam.columns = [f"dam_{c}" for c in dam.columns]
     rtm.columns = [f"rtm_{c}" for c in rtm.columns]
-    end = max(load.ts_utc.max(), dam.index.max(), rtm.index.max())
+    w = _read("weather/*.parquet", "*", "where temperature_2m is not null", keys=("ts_utc", "city"))
+    # the table runs until the end of the weather forecast, so tomorrow's rows exist
+    end = max(load.ts_utc.max(), dam.index.max(), rtm.index.max(), w.ts_utc.max())
     df = _hourly_index("2019-01-01 06:00", end)
     df = df.join(load.set_index("ts_utc")).join(dam).join(rtm)
 
-    w = _q(f"select * from '{PQ}/weather/hist_*.parquet'")
     for var, short in [("temperature_2m", "temp"), ("dew_point_2m", "dew"), ("wind_speed_10m", "wind"),
                        ("cloud_cover", "cloud"), ("shortwave_radiation", "sw")]:
         p = w.pivot(index="ts_utc", columns="city", values=var)
         p.columns = [f"{short}_{c}" for c in p.columns]
         df = df.join(p)
-    w1 = _q(f"select * from '{PQ}/weather/prev1_*.parquet'")
+    w1 = _read("weather/prev1_*.parquet", "*", keys=("ts_utc", "city"))
     p = w1.pivot(index="ts_utc", columns="city", values="temperature_2m_previous_day1")
     p.columns = [f"temp1_{c}" for c in p.columns]
     df = df.join(p)
@@ -96,9 +114,17 @@ def _holidays(start, end) -> set:
     return set(cal) | set(extra)
 
 
-def build_table(raw: pd.DataFrame | None = None) -> pd.DataFrame:
+def build_table(raw: pd.DataFrame | None = None, temps: str = "dayahead") -> pd.DataFrame:
+    """temps="dayahead": use the temperature forecast issued the day before wherever
+    the archive has it (Mar 2021 on), so training and calibration see realistic
+    forecast errors. temps="archive": the stitched short-range archive throughout
+    (optimistic; kept to measure the difference)."""
     raw = load_raw() if raw is None else raw
     df = raw.copy()
+    if temps == "dayahead":
+        for c in CITIES:
+            if f"temp1_{c}" in df:
+                df[f"temp_{c}"] = df[f"temp1_{c}"].fillna(df[f"temp_{c}"])
     local = df.index.tz_localize("UTC").tz_convert(TZ)
     df["date"] = local.tz_localize(None).normalize()
     df["hour"] = local.hour
@@ -155,6 +181,7 @@ def build_table(raw: pd.DataFrame | None = None) -> pd.DataFrame:
         df["gas"] = df["date"].map(g.shift(2))
 
     if "ercot_load_fc" in df:
+        df["ercot_load_fc_rel"] = df["ercot_load_fc"] / df["level28"]
         df["ercot_net_load_fc"] = df["ercot_load_fc"] - df.get("ercot_wind_fc", 0) - df.get("ercot_solar_fc", 0)
         df["ercot_renew_share_fc"] = (df.get("ercot_wind_fc", 0) + df.get("ercot_solar_fc", 0)) / df["ercot_load_fc"]
     df.index.name = "ts_utc"
@@ -167,4 +194,14 @@ LOAD_FEATURES = [
     "temp_w", "dew_w", "cdd", "hdd", "temp_w_dmax", "temp_w_dmin", "temp_spread",
     "sw_houston", "sw_dallas", "cloud_houston", "cloud_dallas", "wind_houston", "wind_dallas",
     "load_lag48_rel", "load_lag168_rel", "temp28", "load_d1_early_vs_wk", "load_d1_early_rel",
+    "ercot_load_fc_rel",  # ERCOT's own forecast, public before the 10:00 deadline (Dec 2023 on)
 ]
+
+PRICE_FEATURES = [
+    "hour", "dow", "holiday", "doy_sin", "doy_cos",
+    "temp_w", "dew_w", "cdd", "hdd", "temp_w_dmax", "temp_w_dmin", "temp_spread",
+    *[f"wind_{c}" for c in CITIES], *[f"sw_{c}" for c in CITIES], *[f"cloud_{c}" for c in CITIES],
+    "level28", "load_lag48_rel", "load_d1_early_rel", "temp28",
+    "dam_d1", "rtm_d2", "rtm7", "gas",
+    "ercot_load_fc", "ercot_wind_fc", "ercot_solar_fc", "ercot_net_load_fc", "ercot_renew_share_fc",
+]  # plus f"dam_lag24_{hub}" for the hub being forecast

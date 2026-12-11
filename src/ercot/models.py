@@ -23,9 +23,10 @@ import pandas as pd
 
 QUANTILES = [0.05, 0.1, 0.5, 0.9, 0.95]
 PAIRS = [(0.1, 0.9), (0.05, 0.95)]  # 80% and 90% intervals
-PARAMS = dict(n_estimators=500, learning_rate=0.04, num_leaves=31, min_child_samples=40,
-              subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=1.0,
-              n_jobs=8, verbose=-1)
+N_TREES = 300
+PARAMS = dict(learning_rate=0.06, num_leaves=31, min_data_in_leaf=40, max_bin=127,
+              bagging_fraction=0.8, bagging_freq=1, feature_fraction=0.8, lambda_l2=1.0,
+              num_threads=8, verbose=-1, seed=7)
 
 
 def qcol(q: float) -> str:
@@ -41,10 +42,12 @@ class QuantileModel:
     widen: dict = field(default_factory=dict)  # conformal adjustment per interval
 
     def fit(self, X: pd.DataFrame, y: pd.Series) -> "QuantileModel":
+        # one binned dataset shared by all quantiles: binning is a large share of the cost
+        ds = lgb.Dataset(X[self.features], label=y, params={"max_bin": self.params["max_bin"]},
+                         free_raw_data=False)
         for q in self.quantiles:
-            m = lgb.LGBMRegressor(objective="quantile", alpha=q, **self.params)
-            m.fit(X[self.features], y)
-            self.models[q] = m
+            self.models[q] = lgb.train(dict(self.params, objective="quantile", alpha=q), ds,
+                                       num_boost_round=N_TREES)
         return self
 
     def predict_raw(self, X: pd.DataFrame) -> pd.DataFrame:
@@ -79,7 +82,7 @@ def rolling_backtest(table: pd.DataFrame, features: list[str], target: pd.Series
                      first_test: str, last_test: str | None = None, calib_days: int = 56,
                      train_start: str = "2019-02-01", min_train_days: int = 365,
                      log: Callable[[str], None] = print,
-                     alt: pd.DataFrame | None = None) -> pd.DataFrame:
+                     alt: pd.DataFrame | None = None, retrain_months: int = 3) -> pd.DataFrame:
     """Retrain each month on everything before it; return calibrated quantiles in original units.
 
     `inverse(pred_on_target_scale, table_rows)` maps predictions back to MW or $/MWh.
@@ -92,8 +95,11 @@ def rolling_backtest(table: pd.DataFrame, features: list[str], target: pd.Series
     last = pd.Timestamp(last_test) if last_test else data["date"].max()
     months = pd.period_range(first_test, last, freq="M")
     outs = []
-    for m in months:
-        start, end = m.start_time, m.end_time.normalize()
+    # Models are refit every `retrain_months` months (each fit sees only data before its
+    # first test month) and serve the months up to the next refit.
+    for b0 in range(0, len(months), retrain_months):
+        block = months[b0:b0 + retrain_months]
+        start, end = block[0].start_time, block[-1].end_time.normalize()
         cal_start = start - pd.Timedelta(days=calib_days)
         tr = data["date"] < cal_start
         if tr.sum() < min_train_days * 24:
@@ -103,13 +109,14 @@ def rolling_backtest(table: pd.DataFrame, features: list[str], target: pd.Series
         if te.sum() == 0:
             continue
         model = QuantileModel(features).fit(data[tr], y_all[tr]).calibrate(data[ca], y_all[ca])
+        m = block[0] if len(block) == 1 else f"{block[0]}..{block[-1]}"
         pred = inverse(model.predict(data[te]), data[te])
         if alt is not None:
             rows = alt.loc[data[te].index]
             a = inverse(model.predict(rows), rows)
-            ok_alt = rows[[c for c in rows.columns if c.startswith("temp1_")]].notna().all(axis=1)
-            pred = pred.join(a.where(ok_alt).add_prefix("alt_"))
-        pred["month"] = str(m)
+            pred = pred.join(a.add_prefix("alt_"))
+        pred["month"] = pred.index.tz_localize("UTC").tz_convert("US/Central").strftime("%Y-%m")
+        pred["model_block"] = str(m)
         outs.append(pred)
         log(f"  {m}: trained on {tr.sum():,} h, tested on {te.sum():,} h")
     return pd.concat(outs)
