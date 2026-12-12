@@ -1,0 +1,362 @@
+{
+  "HB_HOUSTON": {
+    "all (2021-01 to now)": {
+      "model": {
+        "hours": 51960,
+        "mae": 33.026477656481596,
+        "mape_pct": 24.631204900345896,
+        "pinball": 13.367288918105464,
+        "cover80_pct": 76.60700538876058,
+        "cover90_pct": 87.8598922247883,
+        "width80": 33.348860303545145
+      },
+      "yesterday_same_hour": {
+        "hours": 51960,
+        "mae": 25.76507197844496,
+        "mape_pct": 42.02199377677503
+      },
+      "spikes": {
+        "spike_hours": 396,
+        "spikes_flagged_pct": 93.68686868686868,
+        "flagged_hours": 5351,
+        "flag_precision_pct": 6.9332834984115115
+      }
+    },
+    "Winter Storm Uri (Feb 10-20, 2021)": {
+      "model": {
+        "hours": 264,
+        "mae": 3681.769091876723,
+        "mape_pct": 137.3646536236559,
+        "pinball": 1803.6551772547155,
+        "cover80_pct": 19.696969696969695,
+        "cover90_pct": 22.727272727272727,
+        "width80": 121.39797888094282
+      },
+      "yesterday_same_hour": {
+        "hours": 264,
+        "mae": 1757.9885984848484,
+        "mape_pct": 1861.4920039715987
+      },
+      "spikes": {
+        "spike_hours": 163,
+        "spikes_flagged_pct": 90.1840490797546,
+        "flagged_hours": 171,
+        "flag_precision_pct": 85.96491228070175
+      }
+    },
+    "summer 2023 (Jun-Aug)": {
+      "model": {
+        "hours": 2208,
+        "mae": 84.7337437152277,
+        "mape_pct": 24.03725413167202,
+        "pinball": 27.3016379398033,
+        "cover80_pct": 80.84239130434783,
+        "cover90_pct": 89.2663043478261,
+        "width80": 134.91783899151247
+      },
+      "yesterday_same_hour": {
+        "hours": 2208,
+        "mae": 92.98736413043477,
+        "mape_pct": 36.09007102388827
+      },
+      "spikes": {
+        "spike_hours": 109,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 533,
+        "flag_precision_pct": 20.45028142589118
+      }
+    },
+    "2025-01 to now": {
+      "model": {
+        "hours": 16896,
+        "mae": 8.054242675800907,
+        "mape_pct": 23.00751167397688,
+        "pinball": 2.0313268303123277,
+        "cover80_pct": 77.47395833333334,
+        "cover90_pct": 88.41145833333334,
+        "width80": 22.71029117367139
+      },
+      "yesterday_same_hour": {
+        "hours": 16896,
+        "mae": 11.582023555871212,
+        "mape_pct": 34.61380280252499
+      },
+      "spikes": {
+        "spike_hours": 21,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 517,
+        "flag_precision_pct": 4.061895551257253
+      }
+    }
+  },
+  "HB_NORTH": {
+    "all (2021-01 to now)": {
+      "model": {
+        "hours": 51960,
+        "mae": 32.88532202043734,
+        "mape_pct": 28.930097650821914,
+        "pinball": 13.34733671058611,
+        "cover80_pct": 76.72632794457274,
+        "cover90_pct": 87.86759045419554,
+        "width80": 33.30831346968838
+      },
+      "yesterday_same_hour": {
+        "hours": 51960,
+        "mae": 26.509272902232482,
+        "mape_pct": 49.94352241761003
+      },
+      "spikes": {
+        "spike_hours": 392,
+        "spikes_flagged_pct": 93.36734693877551,
+        "flagged_hours": 5343,
+        "flag_precision_pct": 6.850084222346996
+      }
+    },
+    "Winter Storm Uri (Feb 10-20, 2021)": {
+      "model": {
+        "hours": 264,
+        "mae": 3685.2542953460074,
+        "mape_pct": 142.06480639431365,
+        "pinball": 1798.0054946609532,
+        "cover80_pct": 18.560606060606062,
+        "cover90_pct": 20.833333333333336,
+        "width80": 140.90430477311207
+      },
+      "yesterday_same_hour": {
+        "hours": 264,
+        "mae": 1760.7769318181818,
+        "mape_pct": 1859.3120860355782
+      },
+      "spikes": {
+        "spike_hours": 163,
+        "spikes_flagged_pct": 90.1840490797546,
+        "flagged_hours": 171,
+        "flag_precision_pct": 85.96491228070175
+      }
+    },
+    "summer 2023 (Jun-Aug)": {
+      "model": {
+        "hours": 2208,
+        "mae": 84.98949532491642,
+        "mape_pct": 26.888632899136926,
+        "pinball": 27.87811881145319,
+        "cover80_pct": 78.07971014492753,
+        "cover90_pct": 87.77173913043478,
+        "width80": 126.69016246142559
+      },
+      "yesterday_same_hour": {
+        "hours": 2208,
+        "mae": 93.69865489130434,
+        "mape_pct": 39.758533890938246
+      },
+      "spikes": {
+        "spike_hours": 107,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 506,
+        "flag_precision_pct": 21.14624505928854
+      }
+    },
+    "2025-01 to now": {
+      "model": {
+        "hours": 16896,
+        "mae": 8.23285615908886,
+        "mape_pct": 30.00365797366041,
+        "pinball": 2.1136893461838704,
+        "cover80_pct": 77.61600378787878,
+        "cover90_pct": 88.84351325757575,
+        "width80": 22.5398275410047
+      },
+      "yesterday_same_hour": {
+        "hours": 16896,
+        "mae": 13.166490885416666,
+        "mape_pct": 49.03846595005438
+      },
+      "spikes": {
+        "spike_hours": 23,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 536,
+        "flag_precision_pct": 4.291044776119403
+      }
+    }
+  },
+  "HB_WEST": {
+    "all (2021-01 to now)": {
+      "model": {
+        "hours": 51960,
+        "mae": 35.14743976571153,
+        "mape_pct": 74.30639006779042,
+        "pinball": 13.93207156293813,
+        "cover80_pct": 76.75712086220169,
+        "cover90_pct": 87.08622016936106,
+        "width80": 41.84379864473589
+      },
+      "yesterday_same_hour": {
+        "hours": 51960,
+        "mae": 30.921450346420325,
+        "mape_pct": 145.8088450082307
+      },
+      "spikes": {
+        "spike_hours": 400,
+        "spikes_flagged_pct": 93.75,
+        "flagged_hours": 5631,
+        "flag_precision_pct": 6.659563132658497
+      }
+    },
+    "Winter Storm Uri (Feb 10-20, 2021)": {
+      "model": {
+        "hours": 264,
+        "mae": 3687.0913980512005,
+        "mape_pct": 146.16139436275702,
+        "pinball": 1802.7179697331605,
+        "cover80_pct": 22.727272727272727,
+        "cover90_pct": 25.37878787878788,
+        "width80": 132.062127337297
+      },
+      "yesterday_same_hour": {
+        "hours": 264,
+        "mae": 1758.1906439393938,
+        "mape_pct": 2104.648527565979
+      },
+      "spikes": {
+        "spike_hours": 164,
+        "spikes_flagged_pct": 90.2439024390244,
+        "flagged_hours": 172,
+        "flag_precision_pct": 86.04651162790698
+      }
+    },
+    "summer 2023 (Jun-Aug)": {
+      "model": {
+        "hours": 2208,
+        "mae": 84.59603603720575,
+        "mape_pct": 30.989081841553322,
+        "pinball": 27.579650384710966,
+        "cover80_pct": 81.92934782608695,
+        "cover90_pct": 89.85507246376811,
+        "width80": 141.2981047132113
+      },
+      "yesterday_same_hour": {
+        "hours": 2208,
+        "mae": 94.86740942028985,
+        "mape_pct": 48.006979720519475
+      },
+      "spikes": {
+        "spike_hours": 108,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 543,
+        "flag_precision_pct": 19.88950276243094
+      }
+    },
+    "2025-01 to now": {
+      "model": {
+        "hours": 16896,
+        "mae": 9.998432773189231,
+        "mape_pct": 50.67626863217597,
+        "pinball": 2.553568117018877,
+        "cover80_pct": 77.35558712121212,
+        "cover90_pct": 87.64204545454545,
+        "width80": 28.51510790022842
+      },
+      "yesterday_same_hour": {
+        "hours": 16896,
+        "mae": 17.991917021780303,
+        "mape_pct": 123.82801541418849
+      },
+      "spikes": {
+        "spike_hours": 29,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 641,
+        "flag_precision_pct": 4.5241809672386895
+      }
+    }
+  },
+  "HB_BUSAVG": {
+    "all (2021-01 to now)": {
+      "model": {
+        "hours": 51960,
+        "mae": 32.83207878024374,
+        "mape_pct": 27.432845013622973,
+        "pinball": 13.342107496151218,
+        "cover80_pct": 76.80523479599692,
+        "cover90_pct": 87.75019245573517,
+        "width80": 33.97211728677351
+      },
+      "yesterday_same_hour": {
+        "hours": 51960,
+        "mae": 26.42160623556582,
+        "mape_pct": 50.09515888363276
+      },
+      "spikes": {
+        "spike_hours": 390,
+        "spikes_flagged_pct": 93.84615384615384,
+        "flagged_hours": 5273,
+        "flag_precision_pct": 6.941020292053859
+      }
+    },
+    "Winter Storm Uri (Feb 10-20, 2021)": {
+      "model": {
+        "hours": 264,
+        "mae": 3672.2046884430943,
+        "mape_pct": 142.70941722154566,
+        "pinball": 1798.1655669359504,
+        "cover80_pct": 21.21212121212121,
+        "cover90_pct": 23.106060606060606,
+        "width80": 141.15470217075426
+      },
+      "yesterday_same_hour": {
+        "hours": 264,
+        "mae": 1758.6360606060607,
+        "mape_pct": 1917.9324577056277
+      },
+      "spikes": {
+        "spike_hours": 163,
+        "spikes_flagged_pct": 90.1840490797546,
+        "flagged_hours": 171,
+        "flag_precision_pct": 85.96491228070175
+      }
+    },
+    "summer 2023 (Jun-Aug)": {
+      "model": {
+        "hours": 2208,
+        "mae": 84.48612647333508,
+        "mape_pct": 25.736546591853575,
+        "pinball": 27.406178056985176,
+        "cover80_pct": 80.61594202898551,
+        "cover90_pct": 88.99456521739131,
+        "width80": 130.92075430880865
+      },
+      "yesterday_same_hour": {
+        "hours": 2208,
+        "mae": 92.89766304347825,
+        "mape_pct": 38.94616332330841
+      },
+      "spikes": {
+        "spike_hours": 106,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 518,
+        "flag_precision_pct": 20.463320463320464
+      }
+    },
+    "2025-01 to now": {
+      "model": {
+        "hours": 16896,
+        "mae": 8.10465419534827,
+        "mape_pct": 25.807806891788736,
+        "pinball": 2.067118633984364,
+        "cover80_pct": 77.55089962121212,
+        "cover90_pct": 88.39962121212122,
+        "width80": 22.074930861101798
+      },
+      "yesterday_same_hour": {
+        "hours": 16896,
+        "mae": 12.873052793560607,
+        "mape_pct": 46.74825243694663
+      },
+      "spikes": {
+        "spike_hours": 22,
+        "spikes_flagged_pct": 100.0,
+        "flagged_hours": 522,
+        "flag_precision_pct": 4.21455938697318
+      }
+    }
+  }
+}
