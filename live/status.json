@@ -4,7 +4,7 @@
     {
       "check": "Forecast made",
       "status": "warning",
-      "message": "Forecast for 2026-12-13 was made after 10:00 Central (GitHub ran late)."
+      "message": "Forecast for 2026-12-13 was made after ERCOT's 10:00 Central deadline."
     },
     {
       "check": "Inputs",
@@ -18,7 +18,7 @@
     }
   ],
   "run": {
-    "run_time_utc": "2026-12-12 18:01",
+    "run_time_utc": "2026-12-12 18:04",
     "forecast_for": "2026-12-13",
     "fetch": {
       "actual_load_hours": 240,
