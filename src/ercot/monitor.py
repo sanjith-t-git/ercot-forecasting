@@ -34,7 +34,7 @@ def run_checks(forecasts: pd.DataFrame, scores: pd.DataFrame, run_log: dict) -> 
         checks.append(_check("Forecast made", "serious", f"No forecast on record for {tomorrow}."))
     elif bool(f["late"].any()):
         checks.append(_check("Forecast made", "warning",
-                             f"Forecast for {tomorrow} was made after 10:00 Central (GitHub ran late)."))
+                             f"Forecast for {tomorrow} was made after ERCOT's 10:00 Central deadline."))
     else:
         checks.append(_check("Forecast made", "ok", f"Forecast for {tomorrow} made before 10:00 Central."))
 
