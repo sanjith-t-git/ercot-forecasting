@@ -3,7 +3,7 @@
 Every morning a GitHub Actions job forecasts tomorrow's hourly electricity demand on the Texas grid (ERCOT) and
 day-ahead prices at four trading hubs, each with an 80% and a 90% range. It scores earlier forecasts against
 what actually happened and against ERCOT's own forecast, checks for drift, and publishes a
-[scorecard page](docs/index.html) on GitHub Pages. The forecast record is append-only, so it builds a public
+[scorecard page](https://sanjith-t-git.github.io/ercot-forecasting/) on GitHub Pages. The forecast record is append-only, so it builds a public
 track record that cannot be edited after the fact.
 
 **Why it matters.** Utilities, retailers, traders and battery operators submit bids into ERCOT's day-ahead
