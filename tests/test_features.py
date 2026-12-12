@@ -1,5 +1,7 @@
-"""No-leakage test: changing anything that happens after the forecast time
-(09:00 Central on D-1) must not change any feature row for day D."""
+"""No-leakage test: changing anything observed from the start of D-1 on (ERCOT
+publishes actual load and prices for a day only after it ends) must not change
+any feature row for day D. D-1's day-ahead prices are the exception: they were
+published on D-2."""
 import sys
 from pathlib import Path
 
@@ -35,7 +37,7 @@ def _synthetic_raw(days=60, seed=0):
 def test_features_for_day_d_ignore_anything_after_cutoff():
     raw = _synthetic_raw()
     D = pd.Timestamp("2024-02-15")
-    cutoff_local = (D - pd.Timedelta(days=1)).replace(hour=6)  # from 06:00 on D-1, load is not yet known
+    cutoff_local = D - pd.Timedelta(days=1)  # nothing observed on D-1 is published by the morning run
     cutoff_utc = cutoff_local.tz_localize("US/Central").tz_convert("UTC").tz_localize(None)
 
     base = build_table(raw.copy())

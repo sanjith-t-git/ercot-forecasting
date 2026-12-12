@@ -5,8 +5,8 @@ the morning of the day before delivery (D-1), before ERCOT's 10:00
 day-ahead market deadline. The live job runs at 13:50 UTC (07:50 Central in
 winter, 08:50 in summer). What that allows:
 - weather forecasts for day D (archive; see weather.py for caveats)
-- load and real-time prices through D-2 (complete days), and the hourly
-  load of D-1 from midnight to 06:00
+- load and real-time prices through D-2 (complete days). ERCOT publishes
+  actual load once a day for the previous day, so none of D-1 is known.
 - day-ahead prices for D-1 (published around 13:30 on D-2)
 - ERCOT's own load / wind / solar forecasts posted before 10:00 on D-1
 - Henry Hub gas price from D-2 or earlier
@@ -163,16 +163,9 @@ def build_table(raw: pd.DataFrame | None = None, temps: str = "dayahead") -> pd.
     daily["rtm_d2"] = daily["rtm_d"].shift(2)
     daily["rtm7"] = daily["rtm_d"].shift(2).rolling(7, min_periods=5).mean()
     daily["dam_d1"] = daily["dam_d"].shift(1)  # D-1 day-ahead prices are public by D-2 13:30
-    # D-1 actual load from local hours 0-5: published well before the daily run
-    # (07:50 Central in winter, 08:50 in summer)
-    early = df[df["hour"] < 6].groupby("date")["load_mw"].mean()
-    daily["load_d1_early"] = early.shift(1)
-    early_lvl = early.shift(8)  # same window one week back
-    daily["load_d1_early_vs_wk"] = daily["load_d1_early"] / early_lvl.reindex(daily.index)
     df = df.join(daily.drop(columns=["load_d", "temp_d", "rtm_d", "dam_d"]), on="date")
     df["load_lag48_rel"] = df["load_lag48"] / df["level28"]
     df["load_lag168_rel"] = df["load_lag168"] / df["level28"]
-    df["load_d1_early_rel"] = df["load_d1_early"] / df["level28"]
 
     # prices: D-1 same-hour day-ahead price
     for h in HUBS:
@@ -198,7 +191,7 @@ LOAD_FEATURES = [
     *[f"temp_{c}" for c in CITY_WEIGHTS], *[f"dew_{c}" for c in CITY_WEIGHTS],
     "temp_w", "dew_w", "cdd", "hdd", "temp_w_dmax", "temp_w_dmin", "temp_spread",
     "sw_houston", "sw_dallas", "cloud_houston", "cloud_dallas", "wind_houston", "wind_dallas",
-    "load_lag48_rel", "load_lag168_rel", "temp28", "load_d1_early_vs_wk", "load_d1_early_rel",
+    "load_lag48_rel", "load_lag168_rel", "temp28",
     "ercot_load_fc_rel",  # ERCOT's own forecast, public before the 10:00 deadline (Dec 2023 on)
 ]
 
@@ -206,7 +199,7 @@ PRICE_FEATURES = [
     "hour", "dow", "holiday", "doy_sin", "doy_cos",
     "temp_w", "dew_w", "cdd", "hdd", "temp_w_dmax", "temp_w_dmin", "temp_spread",
     *[f"wind_{c}" for c in CITIES], *[f"sw_{c}" for c in CITIES], *[f"cloud_{c}" for c in CITIES],
-    "level28", "load_lag48_rel", "load_d1_early_rel", "temp28",
+    "level28", "load_lag48_rel", "temp28",
     "dam_d1", "rtm_d2", "rtm7", "gas",
     "ercot_load_fc", "ercot_wind_fc", "ercot_solar_fc", "ercot_net_load_fc", "ercot_renew_share_fc",
 ]  # plus f"dam_lag24_{hub}" for the hub being forecast

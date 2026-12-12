@@ -3,233 +3,233 @@
     "per_year_usd": {
       "2021": {
         "perfect": 5712846.0,
-        "forecast": 1585926.0,
+        "forecast": 1796086.0,
         "yesterday": 2975533.0,
         "fixed_rule": -477319.0
       },
       "2022": {
         "perfect": 6977591.0,
-        "forecast": 5295379.0,
+        "forecast": 5618563.0,
         "yesterday": 5790758.0,
         "fixed_rule": 2101177.0
       },
       "2023": {
         "perfect": 11889489.0,
-        "forecast": 8289674.0,
+        "forecast": 8329555.0,
         "yesterday": 10491381.0,
         "fixed_rule": 8896784.0
       },
       "2024": {
         "perfect": 3513944.0,
-        "forecast": 2727852.0,
+        "forecast": 2683876.0,
         "yesterday": 2547093.0,
         "fixed_rule": 1440664.0
       },
       "2025": {
         "perfect": 2112544.0,
-        "forecast": 1819469.0,
+        "forecast": 1815334.0,
         "yesterday": 1414428.0,
         "fixed_rule": 502564.0
       },
       "2026": {
-        "perfect": 1435198.0,
-        "forecast": 917224.0,
-        "yesterday": 649504.0,
-        "fixed_rule": -204270.0
+        "perfect": 1438947.0,
+        "forecast": 917075.0,
+        "yesterday": 646591.0,
+        "fixed_rule": -222575.0
       }
     },
     "capture_vs_perfect_pct": {
       "2021": {
         "perfect": 100.0,
-        "forecast": 27.8,
+        "forecast": 31.4,
         "yesterday": 52.1,
         "fixed_rule": -8.4
       },
       "2022": {
         "perfect": 100.0,
-        "forecast": 75.9,
+        "forecast": 80.5,
         "yesterday": 83.0,
         "fixed_rule": 30.1
       },
       "2023": {
         "perfect": 100.0,
-        "forecast": 69.7,
+        "forecast": 70.1,
         "yesterday": 88.2,
         "fixed_rule": 74.8
       },
       "2024": {
         "perfect": 100.0,
-        "forecast": 77.6,
+        "forecast": 76.4,
         "yesterday": 72.5,
         "fixed_rule": 41.0
       },
       "2025": {
         "perfect": 100.0,
-        "forecast": 86.1,
+        "forecast": 85.9,
         "yesterday": 67.0,
         "fixed_rule": 23.8
       },
       "2026": {
         "perfect": 100.0,
-        "forecast": 63.9,
-        "yesterday": 45.3,
-        "fixed_rule": -14.2
+        "forecast": 63.7,
+        "yesterday": 44.9,
+        "fixed_rule": -15.5
       }
     },
     "total_usd": {
-      "perfect": 31641612.0,
-      "forecast": 20635525.0,
-      "yesterday": 23868698.0,
-      "fixed_rule": 12259600.0
+      "perfect": 31645361.0,
+      "forecast": 21160490.0,
+      "yesterday": 23865785.0,
+      "fixed_rule": 12241295.0
     },
-    "days": 2165
+    "days": 2172
   },
   "HB_NORTH": {
     "per_year_usd": {
       "2021": {
         "perfect": 5561717.0,
-        "forecast": 1104602.0,
+        "forecast": 1842658.0,
         "yesterday": 2816451.0,
         "fixed_rule": -545579.0
       },
       "2022": {
         "perfect": 6183977.0,
-        "forecast": 4668899.0,
+        "forecast": 4913191.0,
         "yesterday": 4988943.0,
         "fixed_rule": 1935738.0
       },
       "2023": {
         "perfect": 11879001.0,
-        "forecast": 7954473.0,
+        "forecast": 8244998.0,
         "yesterday": 10691652.0,
         "fixed_rule": 9014265.0
       },
       "2024": {
         "perfect": 3664185.0,
-        "forecast": 2976692.0,
+        "forecast": 2994505.0,
         "yesterday": 2623578.0,
         "fixed_rule": 1502680.0
       },
       "2025": {
         "perfect": 2375128.0,
-        "forecast": 2032041.0,
+        "forecast": 2040752.0,
         "yesterday": 1633186.0,
         "fixed_rule": 534094.0
       },
       "2026": {
-        "perfect": 1793567.0,
-        "forecast": 1368587.0,
-        "yesterday": 878976.0,
-        "fixed_rule": -150546.0
+        "perfect": 1803028.0,
+        "forecast": 1372756.0,
+        "yesterday": 882586.0,
+        "fixed_rule": -167417.0
       }
     },
     "capture_vs_perfect_pct": {
       "2021": {
         "perfect": 100.0,
-        "forecast": 19.9,
+        "forecast": 33.1,
         "yesterday": 50.6,
         "fixed_rule": -9.8
       },
       "2022": {
         "perfect": 100.0,
-        "forecast": 75.5,
+        "forecast": 79.5,
         "yesterday": 80.7,
         "fixed_rule": 31.3
       },
       "2023": {
         "perfect": 100.0,
-        "forecast": 67.0,
+        "forecast": 69.4,
         "yesterday": 90.0,
         "fixed_rule": 75.9
       },
       "2024": {
         "perfect": 100.0,
-        "forecast": 81.2,
+        "forecast": 81.7,
         "yesterday": 71.6,
         "fixed_rule": 41.0
       },
       "2025": {
         "perfect": 100.0,
-        "forecast": 85.6,
+        "forecast": 85.9,
         "yesterday": 68.8,
         "fixed_rule": 22.5
       },
       "2026": {
         "perfect": 100.0,
-        "forecast": 76.3,
+        "forecast": 76.1,
         "yesterday": 49.0,
-        "fixed_rule": -8.4
+        "fixed_rule": -9.3
       }
     },
     "total_usd": {
-      "perfect": 31457575.0,
-      "forecast": 20105295.0,
-      "yesterday": 23632786.0,
-      "fixed_rule": 12290652.0
+      "perfect": 31467036.0,
+      "forecast": 21408861.0,
+      "yesterday": 23636396.0,
+      "fixed_rule": 12273781.0
     },
-    "days": 2165
+    "days": 2172
   },
   "HB_WEST": {
     "per_year_usd": {
       "2021": {
         "perfect": 5520324.0,
-        "forecast": 317513.0,
+        "forecast": 1667230.0,
         "yesterday": 2710110.0,
         "fixed_rule": -592068.0
       },
       "2022": {
         "perfect": 6372846.0,
-        "forecast": 4309778.0,
+        "forecast": 4438625.0,
         "yesterday": 4689257.0,
         "fixed_rule": 1800982.0
       },
       "2023": {
         "perfect": 12179562.0,
-        "forecast": 8715097.0,
+        "forecast": 8233906.0,
         "yesterday": 10799228.0,
         "fixed_rule": 8900928.0
       },
       "2024": {
         "perfect": 4246941.0,
-        "forecast": 3488280.0,
+        "forecast": 3507098.0,
         "yesterday": 3118450.0,
         "fixed_rule": 1558866.0
       },
       "2025": {
         "perfect": 2769960.0,
-        "forecast": 2405428.0,
+        "forecast": 2402950.0,
         "yesterday": 1800500.0,
         "fixed_rule": 307475.0
       },
       "2026": {
-        "perfect": 2146357.0,
-        "forecast": 1622793.0,
-        "yesterday": 1043313.0,
-        "fixed_rule": -381571.0
+        "perfect": 2164709.0,
+        "forecast": 1692590.0,
+        "yesterday": 1049790.0,
+        "fixed_rule": -391929.0
       }
     },
     "capture_vs_perfect_pct": {
       "2021": {
         "perfect": 100.0,
-        "forecast": 5.8,
+        "forecast": 30.2,
         "yesterday": 49.1,
         "fixed_rule": -10.7
       },
       "2022": {
         "perfect": 100.0,
-        "forecast": 67.6,
+        "forecast": 69.6,
         "yesterday": 73.6,
         "fixed_rule": 28.3
       },
       "2023": {
         "perfect": 100.0,
-        "forecast": 71.6,
+        "forecast": 67.6,
         "yesterday": 88.7,
         "fixed_rule": 73.1
       },
       "2024": {
         "perfect": 100.0,
-        "forecast": 82.1,
+        "forecast": 82.6,
         "yesterday": 73.4,
         "fixed_rule": 36.7
       },
@@ -241,102 +241,102 @@
       },
       "2026": {
         "perfect": 100.0,
-        "forecast": 75.6,
-        "yesterday": 48.6,
-        "fixed_rule": -17.8
+        "forecast": 78.2,
+        "yesterday": 48.5,
+        "fixed_rule": -18.1
       }
     },
     "total_usd": {
-      "perfect": 33235991.0,
-      "forecast": 20858889.0,
-      "yesterday": 24160858.0,
-      "fixed_rule": 11594611.0
+      "perfect": 33254343.0,
+      "forecast": 21942399.0,
+      "yesterday": 24167335.0,
+      "fixed_rule": 11584253.0
     },
-    "days": 2165
+    "days": 2172
   },
   "HB_BUSAVG": {
     "per_year_usd": {
       "2021": {
         "perfect": 5521725.0,
-        "forecast": 1411967.0,
+        "forecast": 1230804.0,
         "yesterday": 2839837.0,
         "fixed_rule": -570278.0
       },
       "2022": {
         "perfect": 6192965.0,
-        "forecast": 4849299.0,
+        "forecast": 4843339.0,
         "yesterday": 5000210.0,
         "fixed_rule": 1878528.0
       },
       "2023": {
         "perfect": 11739475.0,
-        "forecast": 7627833.0,
+        "forecast": 7970978.0,
         "yesterday": 10542992.0,
         "fixed_rule": 8849491.0
       },
       "2024": {
         "perfect": 3651245.0,
-        "forecast": 3024641.0,
+        "forecast": 2961536.0,
         "yesterday": 2758391.0,
         "fixed_rule": 1487374.0
       },
       "2025": {
         "perfect": 2279320.0,
-        "forecast": 1978319.0,
+        "forecast": 1988074.0,
         "yesterday": 1569876.0,
         "fixed_rule": 463960.0
       },
       "2026": {
-        "perfect": 1646802.0,
-        "forecast": 1279756.0,
-        "yesterday": 777513.0,
-        "fixed_rule": -223786.0
+        "perfect": 1654063.0,
+        "forecast": 1245943.0,
+        "yesterday": 778951.0,
+        "fixed_rule": -239853.0
       }
     },
     "capture_vs_perfect_pct": {
       "2021": {
         "perfect": 100.0,
-        "forecast": 25.6,
+        "forecast": 22.3,
         "yesterday": 51.4,
         "fixed_rule": -10.3
       },
       "2022": {
         "perfect": 100.0,
-        "forecast": 78.3,
+        "forecast": 78.2,
         "yesterday": 80.7,
         "fixed_rule": 30.3
       },
       "2023": {
         "perfect": 100.0,
-        "forecast": 65.0,
+        "forecast": 67.9,
         "yesterday": 89.8,
         "fixed_rule": 75.4
       },
       "2024": {
         "perfect": 100.0,
-        "forecast": 82.8,
+        "forecast": 81.1,
         "yesterday": 75.5,
         "fixed_rule": 40.7
       },
       "2025": {
         "perfect": 100.0,
-        "forecast": 86.8,
+        "forecast": 87.2,
         "yesterday": 68.9,
         "fixed_rule": 20.4
       },
       "2026": {
         "perfect": 100.0,
-        "forecast": 77.7,
-        "yesterday": 47.2,
-        "fixed_rule": -13.6
+        "forecast": 75.3,
+        "yesterday": 47.1,
+        "fixed_rule": -14.5
       }
     },
     "total_usd": {
-      "perfect": 31031532.0,
-      "forecast": 20171813.0,
-      "yesterday": 23488820.0,
-      "fixed_rule": 11885289.0
+      "perfect": 31038793.0,
+      "forecast": 20240675.0,
+      "yesterday": 23490258.0,
+      "fixed_rule": 11869221.0
     },
-    "days": 2165
+    "days": 2172
   }
 }

@@ -19,29 +19,30 @@ the live job runs. Error is the mean absolute percentage error per hour.
 
 | Period | This model | ERCOT's forecast | Same hour last week | 80% range held | 90% range held |
 |---|---|---|---|---|---|
-| Jul–Dec 2024 | 2.09% | **1.94%** | | 82.3% | 89.0% |
-| 2025 | **2.29%** | 2.49% | | 77.8% | 87.7% |
-| 2026 (to Nov) | **1.76%** | 1.80% | | 81.4% | 91.2% |
-| All, Jul 2024 – Nov 2026 | **2.05%** | 2.11% | 8.2%\* | 80.1% | 89.3% |
+| Jul–Dec 2024 | 2.17% | **1.94%** | | 83.1% | 90.7% |
+| 2025 | **2.28%** | 2.49% | | 77.1% | 87.9% |
+| 2026 (to Dec 10) | **1.73%** | 1.78% | | 81.5% | 91.6% |
+| All, Jul 2024 – Dec 2026 | **2.05%** | 2.10% | 8.2%\* | 80.0% | 89.9% |
 
-\*Dec 2023 – Nov 2026.
+\*Dec 2023 – Dec 2026.
 
 What this says, plainly:
 
 - **ERCOT's own forecast is hard to beat.** A model built on weather, calendar and recent load, with ERCOT's
-  forecast only as one input among many, loses to it (2.26% vs 2.11% on the same hours). The final model starts from ERCOT's published forecast and learns its systematic errors
-  (by hour, weather, season and recent days). That beats ERCOT by about 3% of its error overall, wins most
-  months since 2025, and loses some (ERCOT was clearly better in Nov 2026: 1.36% vs 2.13%).
+  forecast only as one input among many, loses to it (2.30% vs 2.10% on the same hours). The final model starts from ERCOT's published forecast and learns its systematic errors
+  (by hour, weather, season and recent days). That beats ERCOT by about 2% of its error overall and wins
+  most months since 2025, but not all: ERCOT was clearly better in late 2024, when the model had only a few months
+  of ERCOT forecasts to learn from, and in Nov 2026.
 - **The ranges are the bigger contribution.** ERCOT publishes a single number. This model's 80% and 90%
-  ranges held 80.1% and 89.3% of the time over 2.5 years of out-of-sample hours.
+  ranges held 80.0% and 89.9% of the time over 2.5 years of out-of-sample hours.
 - **Backtests on archived weather flatter the model.** Archived "historical forecast" weather is stitched from
   the first hours of each model run, so it is more accurate than what was known a day ahead. An earlier version
   trained on it; tested with temperatures as actually forecast the day before, its 80% range held only 70% of the
   time (Dec 2023 – Nov 2026). The model now trains and calibrates on day-before temperatures wherever they exist
-  (Mar 2021 on). Fed the archive temperatures instead, the same model would report 2.38% error instead of 2.85%
-  (2021 on) and an 80% range holding 86% of the time instead of 80%: a backtest on archived weather overstates
+  (Mar 2021 on). Fed the archive temperatures instead, the same model would report 2.43% error instead of 2.93%
+  (2021 on) and an 80% range holding 86% of the time instead of 79%: a backtest on archived weather overstates
   accuracy by about half a percentage point.
-- **Winter Storm Uri (Feb 10–20, 2021):** 14.4% error and only 14% of hours inside the 80% range (the naive
+- **Winter Storm Uri (Feb 10–20, 2021):** 14.7% error and only 22% of hours inside the 80% range (the naive
   same-hour-last-week forecast: 24.4%). Part of that
   is the target itself: from Feb 15, ERCOT ordered rolling blackouts, so the measured load is what was served,
   not what customers wanted. No forecast built on normal weather–demand behavior gets this right, which is why
@@ -55,17 +56,17 @@ Error is the mean absolute error per hour in $/MWh.
 
 | Hub | Model, excl. Uri | Yesterday's price, excl. Uri | Model, 2025 on | Yesterday's price, 2025 on | 80% range held | 90% range held |
 |---|---|---|---|---|---|---|
-| Houston | **$14.39** | $16.92 | **$8.05** | $11.58 | 76.6% | 87.9% |
-| North | **$14.23** | $17.65 | **$8.23** | $13.17 | 76.7% | 87.9% |
-| West | **$16.50** | $22.10 | **$10.00** | $17.99 | 76.8% | 87.1% |
-| Hub average | **$14.25** | $17.58 | **$8.10** | $12.87 | 76.8% | 87.8% |
+| Houston | **$14.45** | $16.89 | **$7.97** | $11.55 | 76.6% | 87.7% |
+| North | **$14.22** | $17.63 | **$8.16** | $13.15 | 76.4% | 87.5% |
+| West | **$16.23** | $22.09 | **$10.08** | $18.00 | 76.5% | 86.9% |
+| Hub average | **$14.11** | $17.55 | **$8.15** | $12.86 | 76.2% | 87.7% |
 
 - The model beats yesterday's prices at every hub once Uri is set aside. The margin grows from 2024, when ERCOT's
-  wind, solar and load forecasts become available as inputs (Houston 2026: $7.76 vs $12.74). In 2022 it only
-  ties (Houston $22.24 vs $21.68), a year driven by gas prices.
+  wind, solar and load forecasts become available as inputs (Houston 2026: $7.52 vs $12.64). In 2022 it only
+  ties (Houston $22.66 vs $21.68; the other hubs do better), a year driven by gas prices.
 - **Uri breaks it.** For the days ERCOT held prices at the $9,000 cap, "same as yesterday" was right and a model
   trained on normal days was not (Houston error $3,682 vs $1,758). Including those 11 days, the model's
-  average error over all years is worse than the baseline ($33 vs $26). Uri is 0.5% of the hours and most of the
+  average error over all years is worse than the baseline (Houston $33 vs $26). Uri is 0.5% of the hours and most of the
   total error.
 - **Spike warning.** When the 95th-percentile forecast tops $150, the model flags the hour. It flagged 94% of
   hours that cleared above $500 at Houston, but only 7% of flagged hours actually spiked: a "risky day" signal for
@@ -81,10 +82,10 @@ perfect-foresight maximum:
 
 | Year | Perfect foresight | Planned on the price forecast | Planned on yesterday's prices | Fixed rule (charge 3–5 am, sell 6–8 pm) |
 |---|---|---|---|---|
-| 2021 | $5.7M | $1.6M (28%) | $3.0M (52%) | −$0.5M |
-| 2022 | $7.0M | $5.3M (76%) | $5.8M (83%) | $2.1M (30%) |
+| 2021 | $5.7M | $1.8M (31%) | $3.0M (52%) | −$0.5M |
+| 2022 | $7.0M | $5.6M (80%) | $5.8M (83%) | $2.1M (30%) |
 | 2023 | $11.9M | $8.3M (70%) | $10.5M (88%) | $8.9M (75%) |
-| 2024 | $3.5M | $2.7M (78%) | $2.6M (72%) | $1.4M (41%) |
+| 2024 | $3.5M | $2.7M (76%) | $2.6M (72%) | $1.4M (41%) |
 | 2025 | $2.1M | $1.8M (86%) | $1.4M (67%) | $0.5M (24%) |
 | 2026\* | $1.4M | $0.9M (64%) | $0.7M (45%) | −$0.2M |
 
@@ -120,8 +121,9 @@ perfect-foresight maximum:
 ### Method choices
 
 - **Hourly targets on the day before.** The forecast is made before ERCOT's 10:00 day-ahead deadline, so it
-  only uses data published by then: weather forecasts for tomorrow, ERCOT's morning forecasts, load through
-  6 am today, yesterday's day-ahead prices and gas from two days earlier. A test changes everything after that
+  only uses data published by then: weather forecasts for tomorrow, ERCOT's morning forecasts, actual load and
+  real-time prices through the day before yesterday (ERCOT publishes a day's actual load only after it ends),
+  yesterday's day-ahead prices and gas from two days earlier. A test changes everything after that
   cutoff and checks that no feature moves; a planted leak makes it fail.
 - **LightGBM quantile regression.** Demand depends on temperature in a curved way that differs by hour and
   season. Gradient-boosted trees capture this without hand-built terms, run in seconds on a laptop CPU, and fit
@@ -154,6 +156,9 @@ scorecard.
   from then on. Uri and summer 2023 are scored with the weather-only model.
 - Weather inputs other than temperature (dew point, wind, cloud, sunlight) come from the stitched archive in the
   backtest, so backtest errors are still somewhat better than live errors will be.
+- The backtest uses ERCOT's forecasts posted between 9:00 and 9:59 the day before. The live job runs at 7:50
+  (winter) or 8:50 (summer) Central to leave room for GitHub's delays, so it uses a posting one to two hours
+  older. That slightly favors the backtest.
 - GitHub's scheduled runs can start late. Each forecast records when it was made, and any forecast made after
   10:00 Central is flagged as late on the scorecard.
 

@@ -1,9 +1,9 @@
 {
   "load": {
-    "daily_mape_median": 1.6834644985716112,
-    "rolling14_mape_p90": 2.7921688493401473,
-    "rolling14_mape_p99": 4.468770200481603,
-    "cover80_rolling28_p05": 65.47619047619047,
-    "cover80_rolling28_p95": 95.53571428571429
+    "daily_mape_median": 1.6970245924642042,
+    "rolling14_mape_p90": 2.834641477200521,
+    "rolling14_mape_p99": 4.379253520013652,
+    "cover80_rolling28_p05": 66.32589285714286,
+    "cover80_rolling28_p95": 95.94494047619048
   }
 }
