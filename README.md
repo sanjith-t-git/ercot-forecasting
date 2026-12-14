@@ -116,7 +116,7 @@ perfect-foresight maximum:
 | Feature table | `src/ercot/features.py` | Only what was known on the morning before delivery; tested in `tests/test_features.py` |
 | Models | `src/ercot/models.py` | LightGBM quantile regression + conformal calibration |
 | Backtests | `scripts/backtest_load.py`, `scripts/backtest_prices.py`, `scripts/battery_backtest.py` | Rolling origin, results in `results/` |
-| Live job | `scripts/daily.py`, `.github/workflows/daily.yml` | 13:50 UTC daily: fetch, forecast, score, monitor, render |
+| Live job | `scripts/daily.py`, `.github/workflows/daily.yml` | Daily at 11:37, 12:37, 13:37 and 14:37 UTC (first success records the forecast): fetch, forecast, score, monitor, render |
 
 ### Method choices
 
@@ -156,9 +156,10 @@ scorecard.
   from then on. Uri and summer 2023 are scored with the weather-only model.
 - Weather inputs other than temperature (dew point, wind, cloud, sunlight) come from the stitched archive in the
   backtest, so backtest errors are still somewhat better than live errors will be.
-- The backtest uses ERCOT's forecasts posted between 9:00 and 9:59 the day before. The live job runs at 7:50
-  (winter) or 8:50 (summer) Central to leave room for GitHub's delays, so it uses a posting one to two hours
-  older. That slightly favors the backtest.
+- The backtest uses ERCOT's forecasts posted between 9:00 and 9:59 the day before. The live job has four
+  scheduled slots from 5:37 to 8:37 (winter) or 6:37 to 9:37 (summer) Central to leave room for GitHub's
+  delays, and the first run that succeeds records the forecast, usually from a posting a few hours older.
+  That slightly favors the backtest.
 - GitHub's scheduled runs can start late. Each forecast records when it was made, and any forecast made after
   10:00 Central is flagged as late on the scorecard.
 

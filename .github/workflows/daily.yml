@@ -2,8 +2,15 @@ name: daily-forecast
 
 on:
   schedule:
-    # 13:50 UTC = 07:50 Central (winter) / 08:50 (summer), ahead of ERCOT's 10:00 day-ahead deadline
-    - cron: "50 13 * * *"
+    # GitHub starts scheduled runs on a best-effort basis and sometimes delays or skips them,
+    # so the job has four chances each morning, off the busy top of the hour:
+    # 11:37-14:37 UTC = 05:37-08:37 Central (winter) / 06:37-09:37 (summer), all before
+    # ERCOT's 10:00 day-ahead deadline. The first run that succeeds records the day's
+    # forecast; later runs never overwrite it, they only re-score and refresh the page.
+    - cron: "37 11 * * *"
+    - cron: "37 12 * * *"
+    - cron: "37 13 * * *"
+    - cron: "37 14 * * *"
   workflow_dispatch:
 
 permissions:
@@ -44,4 +51,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add live docs data/parquet
           git diff --cached --quiet || git commit -m "Daily forecast run $(date -u +%Y-%m-%d)"
+          git pull --rebase
           git push
