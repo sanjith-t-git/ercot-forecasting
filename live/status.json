@@ -19,21 +19,21 @@
     {
       "check": "Prices vs yesterday's prices (14 days)",
       "status": "ok",
-      "message": "Model beat the naive forecast on 88% of hub-days."
+      "message": "Model beat the naive forecast on 83% of hub-days."
     }
   ],
   "run": {
-    "run_time_utc": "2026-12-15 16:34",
+    "run_time_utc": "2026-12-15 21:05",
     "forecast_for": "2026-12-16",
     "fetch": {
       "actual_load_hours": 240,
-      "dam_rows": 1056,
-      "rtm_rows": 1004,
-      "ercot_load_posted": "2026-12-15T10:30:00",
-      "ercot_wind_posted": "2026-12-15T09:55:15",
-      "ercot_solar_posted": "2026-12-15T09:55:12",
+      "dam_rows": 1152,
+      "rtm_rows": 1020,
+      "ercot_load_posted": "2026-12-15T14:30:00",
+      "ercot_wind_posted": "2026-12-15T14:55:14",
+      "ercot_solar_posted": "2026-12-15T14:55:13",
       "weather_rows": 1680
     },
-    "scored_days": 2
+    "scored_days": 3
   }
 }

@@ -34,7 +34,7 @@ a{color:var(--series-1)}
 </style></head>
 <body class="viz-root"><div class="wrap">
 <h1>ERCOT day-ahead forecasts</h1>
-<div class="muted">Live scorecard · updated 2026-12-15 16:34 UTC · <span class="status warning">Warning</span></div>
+<div class="muted">Live scorecard · updated 2026-12-15 21:05 UTC · <span class="status warning">Warning</span></div>
 <p class="lede">Every morning before ERCOT's 10:00 day-ahead deadline, a scheduled GitHub Actions job forecasts
 tomorrow's Texas grid demand and day-ahead hub prices, each hour with an 80% and a 90% range. It then scores past
 forecasts against what actually happened and against ERCOT's own forecast. Forecasts are appended to the record and
@@ -56,13 +56,13 @@ never edited afterward.</p>
   <div class="chart" id="c-price"></div></div>
 </div>
 
-<div class="card"><h2>Monitoring</h2><ul class="checks"><li class="chk warning"><span class="badge" aria-hidden="true">!</span><span class="sr">Warning: </span><b>Forecast made</b> <span class="muted">Forecast for 2026-12-16 was made after ERCOT&#x27;s 10:00 Central deadline.</span></li><li class="chk ok"><span class="badge" aria-hidden="true">✓</span><span class="sr">OK: </span><b>Inputs</b> <span class="muted">All model inputs were available.</span></li><li class="chk ok"><span class="badge" aria-hidden="true">✓</span><span class="sr">OK: </span><b>Load accuracy (14 days)</b> <span class="muted">Needs 14 scored days (have 2).</span></li><li class="chk ok"><span class="badge" aria-hidden="true">✓</span><span class="sr">OK: </span><b>Prices vs yesterday&#x27;s prices (14 days)</b> <span class="muted">Model beat the naive forecast on 88% of hub-days.</span></li></ul></div>
+<div class="card"><h2>Monitoring</h2><ul class="checks"><li class="chk warning"><span class="badge" aria-hidden="true">!</span><span class="sr">Warning: </span><b>Forecast made</b> <span class="muted">Forecast for 2026-12-16 was made after ERCOT&#x27;s 10:00 Central deadline.</span></li><li class="chk ok"><span class="badge" aria-hidden="true">✓</span><span class="sr">OK: </span><b>Inputs</b> <span class="muted">All model inputs were available.</span></li><li class="chk ok"><span class="badge" aria-hidden="true">✓</span><span class="sr">OK: </span><b>Load accuracy (14 days)</b> <span class="muted">Needs 14 scored days (have 2).</span></li><li class="chk ok"><span class="badge" aria-hidden="true">✓</span><span class="sr">OK: </span><b>Prices vs yesterday&#x27;s prices (14 days)</b> <span class="muted">Model beat the naive forecast on 83% of hub-days.</span></li></ul></div>
 
 <div class="card"><h2>Live track record</h2>
  <div class="muted" style="font-size:13px">Average absolute error per hour. The ranges should hold 80% and 90% of the time.</div>
  <div class="scroll"><table><thead><tr><th>Window</th><th>Days</th><th>Load error</th><th>ERCOT error</th><th>Same hour last week</th>
  <th>80% range held</th><th>90% range held</th><th>Houston price error</th><th>Yesterday's price</th></tr></thead>
- <tbody><tr><td>Last 7 days</td><td>2</td><td>730 MW</td><td>560 MW</td><td>4,034 MW</td><td>100.0%</td><td>100.0%</td><td>$2.80</td><td>$6.43</td></tr><tr><td>Last 28 days</td><td>2</td><td>730 MW</td><td>560 MW</td><td>4,034 MW</td><td>100.0%</td><td>100.0%</td><td>$2.80</td><td>$6.43</td></tr><tr><td>All live days</td><td>2</td><td>730 MW</td><td>560 MW</td><td>4,034 MW</td><td>100.0%</td><td>100.0%</td><td>$2.80</td><td>$6.43</td></tr></tbody></table></div>
+ <tbody><tr><td>Last 7 days</td><td>2</td><td>730 MW</td><td>560 MW</td><td>4,034 MW</td><td>100.0%</td><td>100.0%</td><td>$3.91</td><td>$6.00</td></tr><tr><td>Last 28 days</td><td>2</td><td>730 MW</td><td>560 MW</td><td>4,034 MW</td><td>100.0%</td><td>100.0%</td><td>$3.91</td><td>$6.00</td></tr><tr><td>All live days</td><td>2</td><td>730 MW</td><td>560 MW</td><td>4,034 MW</td><td>100.0%</td><td>100.0%</td><td>$3.91</td><td>$6.00</td></tr></tbody></table></div>
  <div class="legend" id="track-legend" style="margin-top:14px"><span><i class="key" style="background:var(--series-1)"></i>Model</span>
   <span><i class="key" style="background:var(--series-2)"></i>ERCOT</span></div>
  <div class="chart" id="c-track"></div>
