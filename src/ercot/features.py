@@ -2,8 +2,8 @@
 
 One row per delivery hour. Every feature must be known at the forecast time:
 the morning of the day before delivery (D-1), before ERCOT's 10:00
-day-ahead market deadline. The live job is scheduled at 11:37-14:37 UTC
-(05:37-08:37 Central in winter, 06:37-09:37 in summer). What that allows:
+day-ahead market deadline. The live job is started by an outside
+scheduler at 06:30, 07:30 and 08:30 Central, or by hand. What that allows:
 - weather forecasts for day D (archive; see weather.py for caveats)
 - load and real-time prices through D-2 (complete days). ERCOT publishes
   actual load once a day for the previous day, so none of D-1 is known.

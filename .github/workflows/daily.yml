@@ -1,16 +1,9 @@
 name: daily-forecast
 
 on:
-  schedule:
-    # GitHub starts scheduled runs on a best-effort basis and sometimes delays or skips them,
-    # so the job has four chances each morning, off the busy top of the hour:
-    # 11:37-14:37 UTC = 05:37-08:37 Central (winter) / 06:37-09:37 (summer), all before
-    # ERCOT's 10:00 day-ahead deadline. The first run that succeeds records the day's
-    # forecast; later runs never overwrite it, they only re-score and refresh the page.
-    - cron: "37 11 * * *"
-    - cron: "37 12 * * *"
-    - cron: "37 13 * * *"
-    - cron: "37 14 * * *"
+  # Started by an outside scheduler at 06:30, 07:30 and 08:30 Central every day, or by hand.
+  # GitHub's own schedule is not used: its runs arrived up to 17 hours late. The first run of
+  # the day records the forecast; later runs only re-score and refresh the page.
   workflow_dispatch:
 
 permissions:
