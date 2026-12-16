@@ -23,15 +23,15 @@
     }
   ],
   "run": {
-    "run_time_utc": "2026-12-16 06:47",
+    "run_time_utc": "2026-12-16 07:08",
     "forecast_for": "2026-12-17",
     "fetch": {
       "actual_load_hours": 216,
       "dam_rows": 1056,
       "rtm_rows": 964,
       "ercot_load_posted": "2026-12-16T00:30:00",
-      "ercot_wind_posted": null,
-      "ercot_solar_posted": null,
+      "ercot_wind_posted": "2026-12-16T00:55:15",
+      "ercot_solar_posted": "2026-12-16T00:55:14",
       "weather_rows": 1680
     },
     "scored_days": 3
