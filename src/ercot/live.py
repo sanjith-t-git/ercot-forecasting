@@ -9,8 +9,9 @@ Run once a day in the morning (Central time) by GitHub Actions. Each run:
    ERCOT's forecast and the naive baselines as they stood at forecast time;
 3. scores every past forecast day whose actuals are now in, into
    live/scores.csv.
-The forecast record is append-only: a forecast is never rewritten after
-the day it was made.
+There is one forecast per day on record. It is replaced only if it was made
+with inputs missing and a later run, still before the 10:00 Central deadline,
+has all of them. The replaced version stays in the git history.
 """
 from __future__ import annotations
 
@@ -140,6 +141,10 @@ def forecast(table: pd.DataFrame, day: pd.Timestamp, run_time: pd.Timestamp) -> 
     cal_start = day - pd.Timedelta(days=1 + CALIB_DAYS)
     out = []
     for name, (feats, target, inverse, actual_col, naive_col) in _targets(table, rows).items():
+        # Leave out inputs that are missing for this day. A tree model that never saw an
+        # input missing in training reads the gap as zero, which can wreck the forecast.
+        missing = [c for c in feats if rows[c].isna().any()]
+        feats = [c for c in feats if c not in missing]
         known = target.notna() & (table["date"] <= day - pd.Timedelta(days=2))
         tr = known & (table["date"] < cal_start)
         ca = known & (table["date"] >= cal_start)
@@ -148,7 +153,8 @@ def forecast(table: pd.DataFrame, day: pd.Timestamp, run_time: pd.Timestamp) -> 
         p.insert(0, "target", name)
         p["naive"] = rows[naive_col]
         p["ercot"] = rows["ercot_load_fc"] if name == "load" else np.nan
-        p["inputs_missing"] = int(rows[feats].isna().all(axis=0).sum())
+        p["inputs_missing"] = len(missing)
+        p["missing_names"] = ";".join(missing)
         p["model"] = ("ercot_adjusted" if name == "load" and rows["ercot_load_fc"].notna().all()
                       else "weather" if name == "load" else "price")
         out.append(p)
@@ -161,12 +167,19 @@ def forecast(table: pd.DataFrame, day: pd.Timestamp, run_time: pd.Timestamp) -> 
 
 
 def append_forecasts(f: pd.DataFrame) -> None:
+    """Save the day's forecast. One already on record is kept, unless it was made with
+    inputs missing and this one has them all and is on time."""
     LIVE.mkdir(exist_ok=True)
     path = LIVE / "forecasts.csv"
     if path.exists():
         old = pd.read_csv(path)
-        if (old["date"] == f["date"].iloc[0]).any():
-            return  # never overwrite a forecast already on record
+        same = old["date"] == f["date"].iloc[0]
+        if same.any():
+            incomplete = (old.loc[same, "inputs_missing"] > 0).any()
+            better = (f["inputs_missing"] == 0).all() and not f["late"].any()
+            if not (incomplete and better):
+                return
+            old = old[~same]
         f = pd.concat([old, f.astype({"ts_utc": str})], ignore_index=True)
     f.to_csv(path, index=False, float_format="%.2f")
 

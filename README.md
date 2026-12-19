@@ -3,8 +3,9 @@
 Every morning a GitHub Actions job forecasts tomorrow's hourly electricity demand on the Texas grid (ERCOT) and
 day-ahead prices at four trading hubs, each with an 80% and a 90% range. It scores earlier forecasts against
 what actually happened and against ERCOT's own forecast, checks for drift, and publishes a
-[scorecard page](https://sanjith-t-git.github.io/ercot-forecasting/) on GitHub Pages. The forecast record is append-only, so it builds a public
-track record that cannot be edited after the fact.
+[scorecard page](https://sanjith-t-git.github.io/ercot-forecasting/) on GitHub Pages. A saved forecast is never
+changed after ERCOT's 10:00 Central deadline, and every version is in the git history, so it builds a public
+track record.
 
 **Why it matters.** Utilities, retailers, traders and battery operators submit bids into ERCOT's day-ahead
 market by 10:00 the day before. A load forecast with honest ranges tells them how much power to buy and how
@@ -116,7 +117,7 @@ perfect-foresight maximum:
 | Feature table | `src/ercot/features.py` | Only what was known on the morning before delivery; tested in `tests/test_features.py` |
 | Models | `src/ercot/models.py` | LightGBM quantile regression + conformal calibration |
 | Backtests | `scripts/backtest_load.py`, `scripts/backtest_prices.py`, `scripts/battery_backtest.py` | Rolling origin, results in `results/` |
-| Live job | `scripts/daily.py`, `.github/workflows/daily.yml` | Started by an outside scheduler at 6:30, 7:30 and 8:30 AM Central, or by hand (first success records the forecast): fetch, forecast, score, monitor, render |
+| Live job | `scripts/daily.py`, `.github/workflows/daily.yml` | Started by an outside scheduler at 6:30, 7:30 and 8:30 AM Central, or by hand (first success records the forecast; a later run replaces it only if it had inputs missing): fetch, forecast, score, monitor, render |
 
 ### Method choices
 
@@ -159,6 +160,10 @@ scorecard.
 - The backtest uses ERCOT's forecasts posted between 9:00 and 9:59 the day before. The live job is
   started by an outside scheduler at 6:30, 7:30 and 8:30 AM Central, or by hand, and the first run that
   succeeds records the forecast, usually from a posting a few hours older. That slightly favors the backtest.
+- If an input is missing, the models are trained without it that day. A forecast made with inputs missing is
+  replaced if a later run before 10:00 Central has them all; the replaced version stays in the git history.
+- The forecast for Dec 17, 2026 was made just after midnight, before that day's ERCOT data was posted, and a bug
+  read the missing demand figure as zero. Its 9.8% error stays on the record. The bug is now fixed.
 - A run can still start late or fail. Each forecast records when it was made, and any forecast made after
   10:00 Central is flagged as late on the scorecard.
 

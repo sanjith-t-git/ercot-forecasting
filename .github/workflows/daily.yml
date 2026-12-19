@@ -3,7 +3,8 @@ name: daily-forecast
 on:
   # Started by an outside scheduler at 06:30, 07:30 and 08:30 Central every day, or by hand.
   # GitHub's own schedule is not used: its runs arrived up to 17 hours late. The first run of
-  # the day records the forecast; later runs only re-score and refresh the page.
+  # the day records the forecast. Later runs re-score and refresh the page, and replace the
+  # forecast only if it had inputs missing and they are in now (before 10:00 Central).
   workflow_dispatch:
 
 permissions:

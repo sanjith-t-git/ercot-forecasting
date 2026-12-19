@@ -16,11 +16,23 @@ from .features import ROOT
 
 LIVE = ROOT / "live"
 REF = ROOT / "results" / "reference.json"
+INPUT_NAMES = {"load_lag48_rel": "latest day of actual demand", "load_lag168_rel": "demand a week earlier",
+               "ercot_load_fc_rel": "ERCOT's demand forecast", "ercot_load_fc": "ERCOT's demand forecast",
+               "ercot_wind_fc": "ERCOT's wind forecast", "ercot_solar_fc": "ERCOT's solar forecast"}
+DERIVED = {"ercot_net_load_fc", "ercot_renew_share_fc"}  # computed from the ERCOT forecasts above
 ORDER = {"ok": 0, "warning": 1, "serious": 2}
 
 
 def _check(name: str, status: str, message: str) -> dict:
     return {"check": name, "status": status, "message": message}
+
+
+def _missing_names(f: pd.DataFrame) -> str:
+    """Plain-language list of the inputs that were missing for a forecast."""
+    if "missing_names" not in f:
+        return ""
+    names = {n for s in f["missing_names"].dropna().unique() for n in str(s).split(";") if n}
+    return ", ".join(sorted({INPUT_NAMES.get(n, n) for n in (names - DERIVED or names)}))
 
 
 def run_checks(forecasts: pd.DataFrame, scores: pd.DataFrame, run_log: dict) -> dict:
@@ -42,13 +54,15 @@ def run_checks(forecasts: pd.DataFrame, scores: pd.DataFrame, run_log: dict) -> 
     if len(f):
         miss = f.groupby("target")["inputs_missing"].max()
         bad = miss[miss > 0]
+        names = _missing_names(f)
+        detail = f" Missing: {names}." if names else ""
         load_model = f.loc[f.target == "load", "model"].iloc[0] if (f.target == "load").any() else "?"
         if load_model != "ercot_adjusted":
             checks.append(_check("Inputs", "warning",
-                                 "ERCOT's load forecast was not posted in time; the weather-only load model was used."))
+                                 "ERCOT's load forecast was not posted in time; the weather-only load model was used."
+                                 + detail))
         elif len(bad):
-            checks.append(_check("Inputs", "warning", "Missing inputs: " +
-                                 ", ".join(f"{t} ({n})" for t, n in bad.items()) + "."))
+            checks.append(_check("Inputs", "warning", "The forecast was made without every input." + detail))
         else:
             checks.append(_check("Inputs", "ok", "All model inputs were available."))
 
