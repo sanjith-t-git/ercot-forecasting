@@ -4,7 +4,7 @@
     {
       "check": "Forecast made",
       "status": "ok",
-      "message": "Forecast for 2026-12-20 made before 10:00 Central."
+      "message": "Forecast for 2026-12-21 made before 10:00 Central."
     },
     {
       "check": "Inputs",
@@ -14,27 +14,27 @@
     {
       "check": "Load accuracy (14 days)",
       "status": "ok",
-      "message": "Needs 14 scored days (have 5)."
+      "message": "Needs 14 scored days (have 6)."
     },
     {
       "check": "Prices vs yesterday's prices (14 days)",
       "status": "ok",
-      "message": "Model beat the naive forecast on 88% of hub-days."
+      "message": "Model beat the naive forecast on 89% of hub-days."
     }
   ],
   "run": {
-    "run_time_utc": "2026-12-19 14:30",
-    "forecast_for": "2026-12-20",
+    "run_time_utc": "2026-12-20 12:30",
+    "forecast_for": "2026-12-21",
     "fetch": {
       "actual_load_hours": 240,
       "dam_rows": 1056,
-      "rtm_rows": 996,
-      "ercot_load_posted": "2026-12-19T07:30:00",
-      "ercot_wind_posted": "2026-12-19T07:55:12",
-      "ercot_solar_posted": "2026-12-19T07:55:12",
+      "rtm_rows": 988,
+      "ercot_load_posted": "2026-12-20T05:30:00",
+      "ercot_wind_posted": "2026-12-20T05:55:14",
+      "ercot_solar_posted": "2026-12-20T05:55:14",
       "weather_rows": 1680,
       "gas_error": "403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP&cosd"
     },
-    "scored_days": 6
+    "scored_days": 7
   }
 }
