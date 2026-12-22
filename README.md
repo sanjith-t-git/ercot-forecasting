@@ -7,6 +7,9 @@ what actually happened and against ERCOT's own forecast, checks for drift, and p
 changed after ERCOT's 10:00 Central deadline, and every version is in the git history, so it builds a public
 track record.
 
+**[Explore it in 3D](https://sanjith-t-git.github.io/ercot-forecasting/explore/):** replay any day since 2021 on a map of Texas, walk
+through how the forecast works, and run a battery yourself.
+
 **Why it matters.** Utilities, retailers, traders and battery operators submit bids into ERCOT's day-ahead
 market by 10:00 the day before. A load forecast with honest ranges tells them how much power to buy and how
 much risk to hedge. A price forecast tells a battery when to charge and when to sell.
@@ -86,9 +89,9 @@ perfect-foresight maximum:
 | 2021 | $5.7M | $1.8M (31%) | $3.0M (52%) | −$0.5M |
 | 2022 | $7.0M | $5.6M (80%) | $5.8M (83%) | $2.1M (30%) |
 | 2023 | $11.9M | $8.3M (70%) | $10.5M (88%) | $8.9M (75%) |
-| 2024 | $3.5M | $2.7M (76%) | $2.6M (72%) | $1.4M (41%) |
+| 2024 | $3.5M | $2.7M (76%) | $2.5M (72%) | $1.4M (41%) |
 | 2025 | $2.1M | $1.8M (86%) | $1.4M (67%) | $0.5M (24%) |
-| 2026\* | $1.4M | $0.9M (64%) | $0.7M (45%) | −$0.2M |
+| 2026\* | $1.4M | $0.9M (64%) | $0.6M (45%) | −$0.2M |
 
 \*Through Dec 10.
 
@@ -166,6 +169,12 @@ scorecard.
   read the missing demand figure as zero. Its 9.8% error stays on the record. The bug is now fixed.
 - A run can still start late or fail. Each forecast records when it was made, and any forecast made after
   10:00 Central is flagged as late on the scorecard.
+
+## The 3D site
+
+The source is in `web/` (three.js and Vite) and the built site is in `docs/explore/`. After new backtests, run
+`python scripts/build_web_data.py`, then `npm ci`, `npm test` and `npm run build` in `web/`. The latest forecast and
+live scores load from this repo when the page opens, so they need no rebuild.
 
 ## Running it
 

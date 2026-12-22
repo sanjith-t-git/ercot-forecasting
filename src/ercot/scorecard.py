@@ -162,7 +162,7 @@ a{color:var(--series-1)}
 <p class="lede">Every morning before ERCOT's 10:00 day-ahead deadline, a scheduled GitHub Actions job forecasts
 tomorrow's Texas grid demand and day-ahead hub prices, each hour with an 80% and a 90% range. It then scores past
 forecasts against what actually happened and against ERCOT's own forecast. Forecasts are appended to the record and
-never edited afterward.</p>
+never edited afterward. <a href="explore/">Explore the project in 3D</a>: replay any day since 2021 and see how it works.</p>
 
 <div class="grid2">
  <div class="card"><h2>Tomorrow's demand ({{TOMORROW}})</h2>

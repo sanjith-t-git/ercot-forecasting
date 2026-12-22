@@ -8,3 +8,4 @@ data/parquet/table.parquet
 .DS_Store
 results/*.parquet
 private/
+node_modules/
