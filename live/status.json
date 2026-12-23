@@ -23,15 +23,15 @@
     }
   ],
   "run": {
-    "run_time_utc": "2026-12-23 13:30",
+    "run_time_utc": "2026-12-23 14:30",
     "forecast_for": "2026-12-24",
     "fetch": {
       "actual_load_hours": 240,
       "dam_rows": 1056,
-      "rtm_rows": 992,
-      "ercot_load_posted": "2026-12-23T06:30:00",
-      "ercot_wind_posted": "2026-12-23T06:55:16",
-      "ercot_solar_posted": "2026-12-23T06:55:13",
+      "rtm_rows": 996,
+      "ercot_load_posted": "2026-12-23T07:30:00",
+      "ercot_wind_posted": "2026-12-23T07:55:11",
+      "ercot_solar_posted": "2026-12-23T07:55:13",
       "weather_rows": 1680
     },
     "scored_days": 10
