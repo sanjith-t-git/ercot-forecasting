@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from ercot import live, monitor  # noqa: E402
+from ercot import live, monitor, scorecard  # noqa: E402
 
 
 class RecordingModel:
@@ -84,3 +84,17 @@ def test_replacement_rule(tmp_path, monkeypatch, first, second, replaced):
     assert len(out) == 4
     assert (out.loc[out.date == "2024-03-14", "q50"] == 9.0).all()
     assert (out.loc[out.date == "2024-03-15", "q50"] == (2.0 if replaced else 1.0)).all()
+
+
+def test_ercot_comparison_uses_the_same_days():
+    """A day without ERCOT's forecast counts in our error, never in the comparison."""
+    scores = pd.DataFrame({
+        "date": ["2026-01-01", "2026-01-02", "2026-01-03"], "target": "load",
+        "mae": [500.0, 600.0, 5200.0], "mape_pct": [1.0, 1.2, 9.8], "ercot_mae": [450.0, 550.0, np.nan],
+        "naive_mae": 3000.0, "cover80_pct": 80.0, "cover90_pct": 90.0,
+    })
+    row = scorecard.summary_table(scores)[-1]
+    assert (row["days"], row["shared_days"]) == (3, 2)
+    assert row["load_mae"] == pytest.approx(2100)
+    assert row["load_mae_shared"] == pytest.approx(550)
+    assert row["ercot_mae"] == pytest.approx(500)

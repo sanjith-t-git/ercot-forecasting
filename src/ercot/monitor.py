@@ -75,9 +75,10 @@ def run_checks(forecasts: pd.DataFrame, scores: pd.DataFrame, run_log: dict) -> 
                   "warning" if m14 > r["rolling14_mape_p90"] else "ok")
         checks.append(_check("Load accuracy (14 days)", status,
                              f"Average error {m14:.2f}% vs a usual ceiling of {r['rolling14_mape_p90']:.2f}% in the backtest."))
-        e14 = s["ercot_mae"].tail(14).mean()
-        mae14 = s["mae"].tail(14).mean()
-        checks.append(_check("Load vs ERCOT (14 days)", "ok" if mae14 <= e14 else "warning",
+        both = s.tail(14).dropna(subset=["ercot_mae"])  # compare on the same days only
+        e14, mae14 = both["ercot_mae"].mean(), both["mae"].mean()
+        if len(both):
+            checks.append(_check("Load vs ERCOT (14 days)", "ok" if mae14 <= e14 else "warning",
                              f"Model error {mae14:,.0f} MW vs ERCOT {e14:,.0f} MW."))
     else:
         checks.append(_check("Load accuracy (14 days)", "ok", f"Needs 14 scored days (have {len(s)})."))

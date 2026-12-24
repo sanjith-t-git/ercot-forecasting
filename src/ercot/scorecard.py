@@ -33,9 +33,11 @@ def summary_table(scores: pd.DataFrame) -> list[dict]:
         pr = w[w["target"] == "dam_HB_HOUSTON"]
         if ld.empty:
             continue
+        both = ld[ld["ercot_mae"].notna()]  # days ERCOT's own forecast was on hand to compare with
         rows.append({
             "window": label, "days": int(ld["date"].nunique()),
-            "load_mape": ld["mape_pct"].mean(), "ercot_mae": ld["ercot_mae"].mean(),
+            "load_mape": ld["mape_pct"].mean(), "ercot_mae": both["ercot_mae"].mean(),
+            "shared_days": int(both["date"].nunique()), "load_mae_shared": both["mae"].mean(),
             "load_mae": ld["mae"].mean(), "naive_mae": ld["naive_mae"].mean(),
             "cover80": ld["cover80_pct"].mean(), "cover90": ld["cover90_pct"].mean(),
             "price_mae": pr["mae"].mean() if len(pr) else None,
@@ -86,7 +88,9 @@ def render(forecasts: pd.DataFrame, scores: pd.DataFrame, status: dict) -> Path:
     if summ:
         summ_html = "".join(
             f"<tr><td>{r['window']}</td><td>{r['days']}</td><td>{_fmt(r['load_mae'], 'mw')}</td>"
-            f"<td>{_fmt(r['ercot_mae'], 'mw')}</td><td>{_fmt(r['naive_mae'], 'mw')}</td>"
+            f"<td>{_fmt(r['load_mae_shared'], 'mw')} vs {_fmt(r['ercot_mae'], 'mw')}"
+            f"{'' if r['shared_days'] == r['days'] else ' (%d days)' % r['shared_days']}</td>"
+            f"<td>{_fmt(r['naive_mae'], 'mw')}</td>"
             f"<td>{_fmt(r['cover80'], 'pct')}</td><td>{_fmt(r['cover90'], 'pct')}</td>"
             f"<td>{_fmt(r['price_mae'], 'usd')}</td><td>{_fmt(r['price_naive_mae'], 'usd')}</td></tr>"
             for r in summ)
@@ -183,8 +187,9 @@ never edited afterward. <a href="explore/">Explore the project in 3D</a>: replay
 <div class="card"><h2>Monitoring</h2><ul class="checks">{{CHECKS}}</ul></div>
 
 <div class="card"><h2>Live track record</h2>
- <div class="muted" style="font-size:13px">Average absolute error per hour. The ranges should hold 80% and 90% of the time.</div>
- <div class="scroll"><table><thead><tr><th>Window</th><th>Days</th><th>Load error</th><th>ERCOT error</th><th>Same hour last week</th>
+ <div class="muted" style="font-size:13px">Average absolute error per hour. The ranges should hold 80% and 90% of the time.
+ On some days ERCOT's forecast was not available when ours was made; those days count in our own error but not in the comparison.</div>
+ <div class="scroll"><table><thead><tr><th>Window</th><th>Days</th><th>Load error, every day</th><th>Load error vs ERCOT's, same days</th><th>Same hour last week</th>
  <th>80% range held</th><th>90% range held</th><th>Houston price error</th><th>Yesterday's price</th></tr></thead>
  <tbody>{{SUMMARY}}</tbody></table></div>
  <div class="legend" id="track-legend" style="margin-top:14px"><span><i class="key" style="background:var(--series-1)"></i>Model</span>
