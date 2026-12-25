@@ -193,3 +193,7 @@ The ERCOT Public API needs a free account at apiexplorer.ercot.com. For the GitH
 values go in the repository's Actions secrets.
 
 Data sources: ERCOT (public reports and Public API), Open-Meteo, FRED. Not investment or trading advice.
+
+## License
+
+The code is under the [MIT License](LICENSE). The data comes from the sources named above and is not covered by it.
