@@ -10,6 +10,8 @@ track record.
 **[Explore it in 3D](https://sanjith-t-git.github.io/ercot-forecasting/explore/):** replay any day since 2021 on a map of Texas, walk
 through how the forecast works, and run a battery yourself.
 
+[![The live site: a 3D map of Texas replaying the day of highest demand, with actual demand, this forecast and ERCOT's forecast](docs/website.png)](https://sanjith-t-git.github.io/ercot-forecasting/explore/)
+
 **Why it matters.** Utilities, retailers, traders and battery operators submit bids into ERCOT's day-ahead
 market by 10:00 the day before. A load forecast with honest ranges tells them how much power to buy and how
 much risk to hedge. A price forecast tells a battery when to charge and when to sell.
