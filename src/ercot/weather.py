@@ -33,9 +33,19 @@ PREV_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 LIVE_URL = "https://api.open-meteo.com/v1/forecast"
 
 
+# No answer at all (timeout, dropped connection), as opposed to an error reply.
+NO_ANSWER = (requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError)
+
+
 def _call(url: str, params: dict) -> dict:
     for attempt in range(6):
-        r = requests.get(url, params=params, timeout=120)
+        try:
+            r = requests.get(url, params=params, timeout=60)
+        except NO_ANSWER:
+            if attempt == 5:
+                raise
+            time.sleep(10 * (attempt + 1))
+            continue
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(10 * (attempt + 1))
             continue

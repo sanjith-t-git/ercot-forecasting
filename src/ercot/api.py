@@ -21,6 +21,9 @@ BASE = "https://api.ercot.com/api/public-reports"
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
+# No answer at all (timeout, dropped connection), as opposed to an error reply.
+NO_ANSWER = (requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError)
+
 
 class ErcotAPI:
     def __init__(self) -> None:
@@ -34,6 +37,7 @@ class ErcotAPI:
         self._last_call = 0.0
 
     MIN_INTERVAL = 2.1  # seconds between calls: stays under ERCOT's ~30 requests/minute limit
+    MAX_NO_ANSWER = 4  # give up on a call after this many timeouts or dropped connections
 
     def _id_token(self) -> str:
         if self._token and time.time() - self._token_time < 50 * 60:
@@ -56,14 +60,22 @@ class ErcotAPI:
         return self._token
 
     def get(self, path: str, **params) -> dict:
+        no_answer = 0
         for attempt in range(8):
             wait = self.MIN_INTERVAL - (time.time() - self._last_call)
             if wait > 0:
                 time.sleep(wait)
             self._last_call = time.time()
-            r = self.session.get(f"{BASE}/{path.lstrip('/')}", params=params, timeout=120,
-                                 headers={"Ocp-Apim-Subscription-Key": os.environ["ERCOT_API_KEY"],
-                                          "Authorization": f"Bearer {self._id_token()}"})
+            try:
+                r = self.session.get(f"{BASE}/{path.lstrip('/')}", params=params, timeout=120,
+                                     headers={"Ocp-Apim-Subscription-Key": os.environ["ERCOT_API_KEY"],
+                                              "Authorization": f"Bearer {self._id_token()}"})
+            except NO_ANSWER:  # from the data request or the sign-in
+                no_answer += 1
+                if no_answer == self.MAX_NO_ANSWER or attempt == 7:
+                    raise
+                time.sleep(10 * no_answer)
+                continue
             if r.status_code == 429 or r.status_code >= 500:  # rate limited or busy: back off
                 retry_after = r.headers.get("Retry-After")
                 time.sleep(float(retry_after) if retry_after and retry_after.isdigit()
